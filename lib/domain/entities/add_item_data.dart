@@ -72,7 +72,6 @@ class VehicleItemData extends AddItemData {
     this.engine,
     this.transmission,
     this.drivetrain,
-    this.currentMileage,
     this.averageMileagePerYear,
     super.userNotes,
     super.imageFile,
@@ -86,7 +85,6 @@ class VehicleItemData extends AddItemData {
   final String? engine;
   final String? transmission;
   final String? drivetrain;
-  final int? currentMileage;
   final int? averageMileagePerYear;
 
   @override
@@ -104,7 +102,6 @@ class VehicleItemData extends AddItemData {
     'engine': engine,
     'transmission': transmission,
     'drivetrain': drivetrain,
-    'current_mileage': currentMileage?.toString(),
     'average_mileage_per_year': averageMileagePerYear?.toString(),
     'user_notes': userNotes,
   });

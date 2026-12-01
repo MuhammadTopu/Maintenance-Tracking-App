@@ -28,6 +28,17 @@ import 'route_names.dart';
 class AppRoutes {
   static String initialRoute = RouteName.splash;
 
+  static List<Route<dynamic>> onGenerateInitialRoutes(String initialRoute) {
+    final route = onGenerateRoute(RouteSettings(name: initialRoute));
+    return <Route<dynamic>>[
+      route ??
+          _buildRoute(
+            const SplashScreen(),
+            const RouteSettings(name: RouteName.splash),
+          ),
+    ];
+  }
+
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case RouteName.splash:

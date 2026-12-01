@@ -7,7 +7,7 @@ class YearDropdownField extends StatelessWidget {
   final String? selectedYear;
   final ValueChanged<String> onChanged;
   final int startYear;
-  final int endYear;
+  final int? endYear;
 
   const YearDropdownField({
     super.key,
@@ -15,14 +15,16 @@ class YearDropdownField extends StatelessWidget {
     required this.onChanged,
     this.selectedYear,
     this.hint = 'Select',
-    this.startYear = 1800,
-    this.endYear = 2100,
+    this.startYear = 1950,
+    this.endYear,
   });
 
   Future<void> _openYearPicker(BuildContext context) async {
     final currentYear = DateTime.now().year;
+    final int lastYear = endYear ?? currentYear + 1;
+
     final years = List<int>.generate(
-      endYear - startYear + 1,
+      lastYear - startYear + 1,
           (i) => startYear + i,
     );
 

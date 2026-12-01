@@ -5,10 +5,9 @@
 // Project-agnostic: no backend, storage or routing is hard-coded. Everything
 // project-specific goes through [SubscriptionConfig] and optional callbacks.
 //
-// Covers: init/configure, login/logout, offerings, monthly/annual/lifetime
-// packages, free-trial detection, purchase, upgrade/downgrade (with Android
-// proration), restore, cancel (store deep link), customer info + live
-// listener, expiry/billing-issue state, RevenueCat Paywalls, offer codes.
+// Premium / free is decided by RevenueCat ONLY. The device clock is never used
+// to grant or remove access; it is only used as a trigger to ask RevenueCat
+// again when the known expiry time is reached.
 //
 // pubspec.yaml:
 //   purchases_flutter: ^8.0.0      (or newer)
@@ -242,6 +241,11 @@ class SubscriptionService extends ChangeNotifier {
   bool _disposed = false;
   Future<void>? _initFuture;
 
+  // Expiry re-check (RevenueCat stays the only source of truth).
+  Timer? _expiryTimer;
+  String? _handledExpiry;
+  bool _verifyingRenewal = false;
+
   final StreamController<SubscriptionStatus> _statusController =
   StreamController<SubscriptionStatus>.broadcast();
 
@@ -256,11 +260,16 @@ class SubscriptionService extends ChangeNotifier {
   /// a "free" UI to a paying user on cold start).
   bool get hasResolved => _customerInfoResolved;
 
+  /// Premium or free, exactly as RevenueCat reports it.
   bool get isPremium => _status.isPremium;
   bool get isLifetime => _status.isLifetime;
   bool get isInTrial => _status.isInTrial;
   bool get willRenew => _status.willRenew;
   String? get errorMessage => _errorMessage;
+
+  /// True while the app re-asks RevenueCat after the known expiry time passed.
+  /// UI hint only: it never changes [isPremium].
+  bool get isVerifyingRenewal => _verifyingRenewal;
 
   bool get offeringsLoading => _offeringsLoading;
   bool get hasOfferings => packages.isNotEmpty;
@@ -473,6 +482,7 @@ class SubscriptionService extends ChangeNotifier {
   /// Covers coming back from the store's manage-subscription page and renewals.
   Future<void> onAppResumed() async {
     if (_disposed || !_initialized) return;
+    _scheduleExpiry(); // timers can be late or lost while the app is paused
     final cameBack = _awaitingReturnFromStore;
     _awaitingReturnFromStore = false;
     await refreshCustomerInfo(force: cameBack);
@@ -498,9 +508,74 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
+  // ── Expiry re-check ────────────────────────────────────────────────────
+  //
+  // The device clock is NOT trusted to decide premium. It only decides WHEN
+  // to ask RevenueCat again. Whatever RevenueCat answers is the status.
+
+  void _scheduleExpiry() {
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
+
+    final exp = _status.expirationDate;
+    if (!_status.isPremium || _status.isLifetime || exp == null) return;
+
+    final wait = exp.difference(DateTime.now());
+    if (wait <= Duration.zero) {
+      unawaited(_onExpiryReached());
+      return;
+    }
+    _expiryTimer = Timer(
+      wait + const Duration(milliseconds: 500),
+          () => unawaited(_onExpiryReached()),
+    );
+  }
+
+  Future<void> _onExpiryReached() async {
+    if (_disposed) return;
+    final exp = _status.expirationDate;
+    if (exp == null) return;
+
+    final key = exp.toUtc().toIso8601String();
+    if (_handledExpiry == key) return; // once per expiry date
+    _handledExpiry = key;
+
+    final renewing = _status.willRenew;
+    _verifyingRenewal = true;
+    _notify();
+
+    try {
+      // Auto-renew on: the store may confirm late, so wait longer.
+      // Auto-renew off: RevenueCat should drop the entitlement quickly.
+      final delays = renewing
+          ? const [
+        Duration.zero,
+        Duration(seconds: 4),
+        Duration(seconds: 8),
+        Duration(seconds: 15),
+        Duration(seconds: 30),
+      ]
+          : const [Duration.zero, Duration(seconds: 3), Duration(seconds: 6)];
+
+      for (final d in delays) {
+        if (d > Duration.zero) await Future<void>.delayed(d);
+        if (_disposed) return;
+        await refreshCustomerInfo(force: true);
+
+        final newKey = _status.expirationDate?.toUtc().toIso8601String();
+        // RevenueCat answered: entitlement gone, or renewed with a new expiry.
+        if (!_status.isPremium || newKey != key) break;
+      }
+    } finally {
+      _verifyingRenewal = false;
+      _notify();
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;
+    _expiryTimer?.cancel();
     if (_listenerAttached) {
       Purchases.removeCustomerInfoUpdateListener(_onCustomerInfo);
       _listenerAttached = false;
@@ -540,11 +615,11 @@ class SubscriptionService extends ChangeNotifier {
       return false;
     }
 
-    // NEW: wait for configure() if it is still running
+    // Wait for configure() if it is still running.
     if (!_initialized) await init();
     if (!_initialized) return false;
 
-    // NEW: already linked to this user, nothing to do
+    // Already linked to this user, nothing to do.
     if (!_status.isAnonymous && _status.appUserId == appUserId) return true;
 
     if (_busy != BusyAction.none) return false;
@@ -598,6 +673,10 @@ class SubscriptionService extends ChangeNotifier {
     _awaitingReturnFromStore = false;
     _storeTrialEligibility.clear();
     _errorMessage = null;
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
+    _handledExpiry = null;
+    _verifyingRenewal = false;
     if (!_statusController.isClosed) _statusController.add(_status);
     _notify();
   }
@@ -703,6 +782,7 @@ class SubscriptionService extends ChangeNotifier {
 
     if (!_statusController.isClosed) _statusController.add(_status);
     _notify();
+    _scheduleExpiry();
 
     final changed = _status.signature != _lastSignature;
     _lastSignature = _status.signature;

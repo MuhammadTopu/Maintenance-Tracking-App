@@ -10,7 +10,7 @@ class ParentScreenWidget extends StatelessWidget {
 
   static const _tabs = [
     {'iconPath': 'assets/icons/dashboard.png', 'title': 'Dashboard'},
-    {'iconPath': 'assets/icons/items.png', 'title': 'Items'},
+    {'iconPath': 'assets/icons/items.png', 'title': 'Assets'},
     {'iconPath': 'assets/icons/tracking.png', 'title': 'Tracking'},
     {'iconPath': 'assets/icons/user.png', 'title': 'Profile'},
   ];

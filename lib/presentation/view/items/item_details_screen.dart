@@ -12,6 +12,7 @@ import '../../../shared/item_display.dart';
 import '../../view_models/all_item_list_provider.dart';
 import '../../view_models/item_task_list_by_item_id_provider.dart';
 import 'widgets/forum_suggestion_card_widget.dart';
+import 'widgets/generate_tasks_section.dart';
 import 'widgets/item_tasks_section.dart';
 
 class ItemDetailsScreen extends StatefulWidget {
@@ -68,7 +69,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CustomItemAppBar(
-                      title: 'Item Details',
+                      title: 'Asset Details',
                       onTap: () => Navigator.of(context).pop(),
                     ),
                     SizedBox(height: 20.h),
@@ -126,6 +127,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                     ),
                     SizedBox(height: 12.h),
                     const ItemTasksSection(),
+                    GenerateTasksSection(item: item),
                     SizedBox(height: 12.h),
                     _buildServiceIntervals(item),
                     SizedBox(height: 12.h),

@@ -1,3 +1,4 @@
+// REPLACES: your existing PrivacyPolicy screen file (same path, same imports).
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -56,19 +57,49 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
                     _buildSectionTitle('Information We Collect'),
                     SizedBox(height: 8.h),
                     _buildBulletPoint(
-                      'Personal Info: Name, email, phone number, and address (collected when you sign up or set up your profile)',
+                      'Personal Info: Name, email, and address (collected when you sign up or set up your profile)',
                     ),
                     _buildBulletPoint(
                       'Asset Data: Vehicle, home, or equipment details you enter',
                     ),
                     _buildBulletPoint(
-                      'Usage Data: App interactions and preferences (to improve user experience)',
-                    ),
-                    _buildBulletPoint(
                       'Photos: Images you capture with your camera or select from your photo library, such as your profile picture, asset photos, or maintenance receipts',
                     ),
                     _buildBulletPoint(
+                      'User Content: Notes, tasks, and maintenance records you add to track your own maintenance',
+                    ),
+                    _buildBulletPoint(
+                      'Usage Data: App interactions and preferences (to improve user experience)',
+                    ),
+                    _buildBulletPoint(
                       'Device or Other IDs: A device token used by push notification services to deliver reminders and alerts to you',
+                    ),
+                    _buildBulletPoint(
+                      'Notification History: The reminders and alerts we send you, stored so you can view them in the app',
+                    ),
+                    _buildBulletPoint(
+                      'Subscription Status: Whether you have an active premium subscription, with its plan and expiry date',
+                    ),
+                    SizedBox(height: 24.h),
+
+                    _buildSectionTitle('Permissions We Request'),
+                    SizedBox(height: 8.h),
+                    _buildBulletPoint(
+                      'Camera: to take photos within the app, such as asset photos or maintenance receipts',
+                    ),
+                    _buildBulletPoint(
+                      'Photos and media: to select existing photos from your device',
+                    ),
+                    _buildBulletPoint(
+                      'Notifications: to show you maintenance reminders and alerts',
+                    ),
+                    _buildBulletPoint(
+                      'Internet access: to sync your data, sign you in, and deliver notifications',
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      'You can decline or revoke these permissions in your device settings, though some features may then be limited.',
+                      style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                     ),
                     SizedBox(height: 24.h),
 
@@ -84,6 +115,9 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
                     _buildBulletPoint(
                       'To use your address to help our AI suggest nearby service providers, which may direct you to an external map or search link',
                     ),
+                    _buildBulletPoint(
+                      'To manage your subscription and unlock premium features',
+                    ),
                     _buildBulletPoint('For customer support and updates'),
                     _buildBulletPoint(
                       'To authenticate your account and keep it secure',
@@ -93,7 +127,15 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
                     _buildSectionTitle('Premium Subscriptions'),
                     SizedBox(height: 8.h),
                     Text(
-                      'Certain features, such as service provider suggestions and community forum content, are available through a paid subscription. Subscription and purchase management is handled by our third-party provider, RevenueCat, together with the app store you subscribed through (Google Play or the Apple App Store). We do not store your full payment card details.',
+                      'Certain features, such as service provider suggestions and community forum content, are available through a paid subscription. Subscription and purchase management is handled by our third-party provider, RevenueCat, together with the app store you subscribed through (Google Play or the Apple App Store). We receive your subscription status so we can unlock premium features. We do not store your full payment card details.',
+                      style: TextStyle(color: Colors.black54, fontSize: 16.sp),
+                    ),
+                    SizedBox(height: 24.h),
+
+                    _buildSectionTitle('AI-Generated Suggestions'),
+                    SizedBox(height: 8.h),
+                    Text(
+                      'The app uses AI to generate maintenance suggestions and, where relevant, a link to nearby service providers. To do this, your asset details and, for service provider suggestions, your address may be processed by our AI service provider. AI suggestions may contain inaccuracies and should not be relied upon as professional advice.',
                       style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                     ),
                     SizedBox(height: 24.h),
@@ -133,7 +175,7 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
                     _buildSectionTitle('Data Retention'),
                     SizedBox(height: 8.h),
                     Text(
-                      'We retain your data for as long as your account is active, unless you request deletion as described below.',
+                      'We retain your data for as long as your account is active, unless you delete your account as described below.',
                       style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                     ),
                     SizedBox(height: 24.h),
@@ -150,14 +192,17 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
                       'After 30 days, your account and associated data are permanently deleted',
                     ),
                     _buildBulletPoint(
-                      'Your profile, personal info, asset data, photos, and usage data are permanently deleted; limited data may be retained where required by law',
+                      'Your profile, personal info, asset data, tasks, photos, receipts, notification history, and usage data are permanently deleted; limited data may be retained where required by law',
+                    ),
+                    _buildBulletPoint(
+                      'Deleting your account does not cancel an active subscription; cancel it through your app store account settings',
                     ),
                     SizedBox(height: 24.h),
 
                     _buildSectionTitle('Your Rights'),
                     SizedBox(height: 8.h),
                     Text(
-                      'You may request access to, correction of, or deletion of your personal data at any time by contacting us below.',
+                      'You may request access to or correction of your personal data at any time by contacting us below. Account deletion is available in the app under Settings. You can also opt out of push notifications in your device settings.',
                       style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                     ),
                     SizedBox(height: 24.h),
@@ -166,6 +211,14 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
                     SizedBox(height: 8.h),
                     Text(
                       'Maintenance Genie is not directed at children under 13, and we do not knowingly collect personal information from children.',
+                      style: TextStyle(color: Colors.black54, fontSize: 16.sp),
+                    ),
+                    SizedBox(height: 24.h),
+
+                    _buildSectionTitle('International Data Transfers'),
+                    SizedBox(height: 8.h),
+                    Text(
+                      'Your information may be processed in countries other than your own, including the United States, where our service providers operate. By using the app, you consent to such transfers.',
                       style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                     ),
                     SizedBox(height: 24.h),

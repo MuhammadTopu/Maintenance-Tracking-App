@@ -148,6 +148,7 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           navigatorKey: navigatorKey,
           initialRoute: AppRoutes.initialRoute,
+          onGenerateInitialRoutes: AppRoutes.onGenerateInitialRoutes,
           onGenerateRoute: AppRoutes.onGenerateRoute,
           navigatorObservers: [HeroController()],
           builder: (context, child) => _AppLifecycleListener(child: child!),

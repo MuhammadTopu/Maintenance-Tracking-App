@@ -13,8 +13,26 @@ import '../../../../shared/custom_item_app_bar.dart';
 import 'paywall_screen.dart';
 
 const Color _gold = Color(0xffFFC857);
+const Color _ink = Color(0xff1D1F2C);
 
-class SubscriptionScreen extends StatelessWidget {
+// ═════════════════════════════════════════════════════════════════════════════
+// Screen
+//
+// Premium / free comes from RevenueCat only (SubscriptionService.isPremium).
+// The device clock is never used to decide access.
+//
+//  free user             -> "Fetching plans" -> paywall. Closing the paywall
+//                           (button or back press) returns to the profile
+//                           menu immediately.
+//  free -> bought        -> stays here and shows the premium view.
+//  premium               -> premium view.
+//  premium, expiry hit   -> premium view stays (access is kept) while the
+//                           service asks RevenueCat again. Renewed: the
+//                           countdown restarts. Entitlement gone: back to the
+//                           profile menu.
+// ═════════════════════════════════════════════════════════════════════════════
+
+class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
 
   static const List<String> _premiumFeatures = [
@@ -26,14 +44,61 @@ class SubscriptionScreen extends StatelessWidget {
     'Seasonal Suggestion',
   ];
 
-  static const List<String> _freeFeatures = [
-    'Upcoming service',
-    'Service Intervals',
-  ];
+  @override
+  State<SubscriptionScreen> createState() => _SubscriptionScreenState();
+}
+
+class _SubscriptionScreenState extends State<SubscriptionScreen> {
+  /// The user was premium while this screen was open.
+  bool _wasPremium = false;
+  bool _leaving = false;
+
+  /// Pops this screen once (back to the profile menu).
+  void _leave() {
+    if (_leaving) return;
+    _leaving = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent ?? false) {
+        Navigator.of(context).pop();
+      } else {
+        // Another route is on top; try again on the next build.
+        _leaving = false;
+      }
+    });
+  }
+
+  Future<void> _refresh(SubscriptionService service) async {
+    try {
+      await service.refreshCustomerInfo(force: true);
+    } catch (e) {
+      debugPrint('Subscription refresh failed: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final service = context.watch<SubscriptionService>();
+    final isPremium = service.isPremium;
+    if (isPremium) _wasPremium = true;
+
+    final Widget body;
+    if (isPremium) {
+      body = RefreshIndicator(
+        color: AppColors.primaryColor,
+        onRefresh: () => _refresh(service),
+        child: _PremiumView(
+          service: service,
+          features: SubscriptionScreen._premiumFeatures,
+        ),
+      );
+    } else if (_wasPremium) {
+      // RevenueCat says free now (expired and not renewed): back to profile.
+      _leave();
+      body = const SizedBox.shrink();
+    } else {
+      body = const _PaywallRedirect();
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -52,133 +117,135 @@ class SubscriptionScreen extends StatelessWidget {
               ),
               SizedBox(height: 8.h),
               const Divider(color: Color(0xffE9E9EA), thickness: 1),
-              Expanded(
-                child: RefreshIndicator(
-                  color: AppColors.primaryColor,
-                  // Re-fetches the entitlement + syncs with the backend.
-                  onRefresh: () async {
-                    try {
-                      await service.onAppResumed();
-                    } catch (e) {
-                      debugPrint('Subscription refresh failed: $e');
-                    }
-                  },
-                  child: service.isPremium
-                      ? _PremiumView(
-                    service: service,
-                    features: _premiumFeatures,
-                  )
-                      : _FreeView(
-                    service: service,
-                    premiumFeatures: _premiumFeatures,
-                    freeFeatures: _freeFeatures,
-                    onShowPaywall: () => _showPaywall(context),
-                  ),
-                ),
-              ),
-              _BottomAction(
-                service: service,
-                onShowPaywall: () => _showPaywall(context),
-              ),
+              Expanded(child: body),
+              _BottomAction(service: service),
             ],
           ),
         ),
       ),
     );
   }
-
-  Future<void> _showPaywall(BuildContext context) async {
-    final purchased = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const PaywallScreen()),
-    );
-    if (!context.mounted) return;
-
-    if (purchased == true) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Welcome to Premium!')),
-      );
-    }
-  }
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// FREE USER VIEW: plan list, free plan marked as current
+// FREE USER: loader, then the paywall
 // ═════════════════════════════════════════════════════════════════════════════
 
-class _FreeView extends StatelessWidget {
-  const _FreeView({
-    required this.service,
-    required this.premiumFeatures,
-    required this.freeFeatures,
-    required this.onShowPaywall,
-  });
+class _PaywallRedirect extends StatefulWidget {
+  const _PaywallRedirect();
 
-  final SubscriptionService service;
-  final List<String> premiumFeatures;
-  final List<String> freeFeatures;
-  final VoidCallback onShowPaywall;
+  @override
+  State<_PaywallRedirect> createState() => _PaywallRedirectState();
+}
+
+class _PaywallRedirectState extends State<_PaywallRedirect> {
+  static const Duration _settleDelay = Duration(milliseconds: 300);
+  static const Duration _pollInterval = Duration(milliseconds: 100);
+  static const Duration _maxWait = Duration(seconds: 10);
+
+  /// Set when the paywall was closed without buying, so the loader disappears
+  /// at once while the screen pops.
+  bool _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openPaywall());
+  }
+
+  /// Waits for this screen's own open animation, so the native paywall view is
+  /// not created while the route is still animating.
+  Future<void> _waitForRouteTransition() async {
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.status == AnimationStatus.completed) {
+      return;
+    }
+
+    final done = Completer<void>();
+    void listener(AnimationStatus status) {
+      if ((status == AnimationStatus.completed ||
+          status == AnimationStatus.dismissed) &&
+          !done.isCompleted) {
+        done.complete();
+      }
+    }
+
+    animation.addStatusListener(listener);
+    try {
+      await done.future;
+    } finally {
+      animation.removeStatusListener(listener);
+    }
+  }
+
+  Future<void> _openPaywall() async {
+    if (!mounted) return;
+    final service = context.read<SubscriptionService>();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    await _waitForRouteTransition();
+    await Future<void>.delayed(_settleDelay);
+
+    // Wait until RevenueCat has answered (so a paying user on a cold start is
+    // never sent to the paywall) and the service is idle. Capped.
+    final deadline = DateTime.now().add(_maxWait);
+    while (mounted &&
+        (service.isBusy || !service.hasResolved) &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(_pollInterval);
+    }
+    if (!mounted || service.isPremium) return;
+
+    final purchased = await navigator.push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const PaywallScreen()),
+    );
+
+    if (purchased == true || service.isPremium) {
+      // The screen switches to the premium view by itself.
+      // messenger.showSnackBar(
+      //   const SnackBar(content: Text('Welcome to Premium!')),
+      // );
+      return;
+    }
+
+    // Closed or back pressed without buying: leave right away.
+    if (mounted) setState(() => _closing = true);
+    if (navigator.mounted) navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _closing ? const SizedBox.shrink() : const _LoaderRow(text: 'Fetching plans');
+}
+
+class _LoaderRow extends StatelessWidget {
+  const _LoaderRow({required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final yearly = service.annualPackage;
-    final monthly = service.monthlyPackage;
-
-    // Real store price when available, fixed fallback otherwise.
-    final yearlyPrice = yearly?.storeProduct.priceString ?? '\$50';
-    final monthlyPrice = monthly?.storeProduct.priceString ?? '\$5';
-
-    final savings = service.annualSavingsPercent;
-    final yearlyTrial = yearly == null ? null : service.trialFor(yearly);
-    final monthlyTrial = monthly == null ? null : service.trialFor(monthly);
-
-    final canOpenPaywall = !service.isBusy;
-
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 20.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
+          SizedBox(
+            width: 16.w,
+            height: 16.w,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: AppColors.primaryColor,
+            ),
+          ),
+          SizedBox(width: 12.w),
           Text(
-            'Current Plan',
+            text,
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w500,
-              color: Colors.grey.shade600,
+              color: Colors.grey.shade700,
             ),
-          ),
-          SizedBox(height: 12.h),
-          _PlanCard(
-            title: 'Free Plan',
-            price: '\$0',
-            period: '/forever',
-            features: freeFeatures,
-            isCurrent: true,
-          ),
-          SizedBox(height: 16.h),
-          _PlanCard(
-            title: 'Premium Yearly',
-            price: yearlyPrice,
-            period: '/year',
-            features: premiumFeatures,
-            isCurrent: false,
-            tag: savings != null ? 'Save $savings%' : null,
-            trialLabel: yearlyTrial == null
-                ? null
-                : '${yearlyTrial.lengthLabel} free trial',
-            onTap: canOpenPaywall ? onShowPaywall : null,
-          ),
-          SizedBox(height: 16.h),
-          _PlanCard(
-            title: 'Premium Monthly',
-            price: monthlyPrice,
-            period: '/month',
-            features: premiumFeatures,
-            isCurrent: false,
-            trialLabel: monthlyTrial == null
-                ? null
-                : '${monthlyTrial.lengthLabel} free trial',
-            onTap: canOpenPaywall ? onShowPaywall : null,
           ),
         ],
       ),
@@ -187,7 +254,7 @@ class _FreeView extends StatelessWidget {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// PREMIUM USER VIEW: only the current plan's details + live countdown
+// PREMIUM USER VIEW: current plan's details + live countdown
 // ═════════════════════════════════════════════════════════════════════════════
 
 class _PremiumView extends StatelessWidget {
@@ -201,8 +268,6 @@ class _PremiumView extends StatelessWidget {
     final status = service.status;
     final isLifetime = service.isLifetime || status.isLifetime;
     final planType = service.activePlanType;
-    final isYearly = planType == PackageType.annual;
-    final isMonthly = planType == PackageType.monthly;
 
     final yearlyPrice =
         service.annualPackage?.storeProduct.priceString ?? '\$50';
@@ -210,30 +275,27 @@ class _PremiumView extends StatelessWidget {
         service.monthlyPackage?.storeProduct.priceString ?? '\$5';
 
     // Plan identity.
-    late final String planName;
+    final String planName;
     String? price;
     String? period;
-    Duration? billingPeriod;
 
     if (isLifetime) {
       planName = 'Premium Lifetime';
-    } else if (isYearly) {
+    } else if (planType == PackageType.annual) {
       planName = 'Premium Yearly';
       price = yearlyPrice;
       period = '/year';
-      billingPeriod = const Duration(days: 365);
-    } else if (isMonthly) {
+    } else if (planType == PackageType.monthly) {
       planName = 'Premium Monthly';
       price = monthlyPrice;
       period = '/month';
-      billingPeriod = const Duration(days: 30);
     } else {
       planName = 'Premium';
     }
 
     // Status pill.
-    late final String statusLabel;
-    late final Color statusColor;
+    final String statusLabel;
+    final Color statusColor;
     if (status.hasBillingIssue) {
       statusLabel = 'Payment issue';
       statusColor = const Color(0xffFF6B6B);
@@ -269,11 +331,7 @@ class _PremiumView extends StatelessWidget {
             isLifetime: isLifetime,
             isTrial: status.isInTrial,
             expiry: expiry,
-            billingPeriod: billingPeriod,
-            // When the countdown reaches 00:00:00:00 the timer re-syncs with
-            // RevenueCat (and retries a few times) so a renewal or expiry is
-            // reflected automatically.
-            onExpired: service.onAppResumed,
+            verifying: service.isVerifyingRenewal,
           ),
           SizedBox(height: 20.h),
           _DetailsCard(
@@ -308,8 +366,7 @@ class _PremiumHero extends StatelessWidget {
     required this.isLifetime,
     required this.isTrial,
     required this.expiry,
-    required this.billingPeriod,
-    required this.onExpired,
+    required this.verifying,
   });
 
   final String planName;
@@ -320,8 +377,9 @@ class _PremiumHero extends StatelessWidget {
   final bool isLifetime;
   final bool isTrial;
   final DateTime? expiry;
-  final Duration? billingPeriod;
-  final Future<void> Function() onExpired;
+
+  /// The service is re-checking RevenueCat after the expiry time passed.
+  final bool verifying;
 
   @override
   Widget build(BuildContext context) {
@@ -431,43 +489,49 @@ class _PremiumHero extends StatelessWidget {
                   SizedBox(height: 18.h),
                   Divider(color: Colors.white.withValues(alpha: 0.18)),
                   SizedBox(height: 14.h),
-                  if (isLifetime)
-                    Row(
-                      children: [
-                        Icon(Icons.all_inclusive_rounded,
-                            color: _gold, size: 22.sp),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: Text(
-                            'You have lifetime access. No renewal needed.',
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: Colors.white.withValues(alpha: 0.9),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  else if (expiry != null)
-                    _CountdownTimer(
-                      expiry: expiry!,
-                      billingPeriod: isTrial ? null : billingPeriod,
-                      caption: isTrial ? 'TRIAL ENDS IN' : 'TIME REMAINING',
-                      onExpired: onExpired,
-                    )
-                  else
-                    Text(
-                      'Premium is active.',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
+                  _buildFooter(),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildFooter() {
+    if (isLifetime) {
+      return Row(
+        children: [
+          Icon(Icons.all_inclusive_rounded, color: _gold, size: 22.sp),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Text(
+              'You have lifetime access. No renewal needed.',
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: Colors.white.withValues(alpha: 0.9),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final expiry = this.expiry;
+    if (expiry != null) {
+      return _CountdownTimer(
+        expiry: expiry,
+        caption: isTrial ? 'TRIAL ENDS IN' : 'TIME REMAINING',
+        verifying: verifying,
+      );
+    }
+
+    return Text(
+      'Premium is active.',
+      style: TextStyle(
+        fontSize: 13.sp,
+        color: Colors.white.withValues(alpha: 0.9),
       ),
     );
   }
@@ -532,38 +596,28 @@ class _StatusPill extends StatelessWidget {
 
 // ── Live countdown ───────────────────────────────────────────────────────────
 
-/// Starts when the screen opens: it reads the remaining time from [expiry]
-/// right away, then ticks every second until the screen is closed (the timer
-/// is cancelled in dispose). Computing from the clock on each tick keeps it
-/// accurate after the app was in the background, and it re-syncs on its own
-/// if [expiry] changes (e.g. after a renewal refresh).
+/// Display only. It ticks every second from the clock and re-syncs on its own
+/// if [expiry] changes (for example after a renewal). It never decides premium
+/// and never refreshes anything: SubscriptionService re-checks RevenueCat when
+/// the expiry time is reached, and [verifying] reflects that check.
 class _CountdownTimer extends StatefulWidget {
   const _CountdownTimer({
     required this.expiry,
     required this.caption,
-    required this.onExpired,
-    this.billingPeriod,
+    required this.verifying,
   });
 
   final DateTime expiry;
   final String caption;
-  final Duration? billingPeriod; // used for the progress bar; null hides it
-
-  /// Refreshes the subscription state. Called when the countdown reaches zero.
-  final Future<void> Function() onExpired;
+  final bool verifying;
 
   @override
   State<_CountdownTimer> createState() => _CountdownTimerState();
 }
 
 class _CountdownTimerState extends State<_CountdownTimer> {
-  static const int _maxRefreshAttempts = 4;
-  static const Duration _retryDelay = Duration(seconds: 10);
-
   Timer? _timer;
   late Duration _remaining;
-  bool _expiredNotified = false;
-  bool _refreshing = false;
 
   @override
   void initState() {
@@ -576,7 +630,6 @@ class _CountdownTimerState extends State<_CountdownTimer> {
   void didUpdateWidget(covariant _CountdownTimer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.expiry != widget.expiry) {
-      _expiredNotified = false;
       _remaining = _computeRemaining();
       _startTimer();
     }
@@ -595,100 +648,23 @@ class _CountdownTimerState extends State<_CountdownTimer> {
 
   void _startTimer() {
     _timer?.cancel();
-    if (_remaining == Duration.zero) {
-      _notifyExpired();
-      return;
-    }
+    if (_remaining == Duration.zero) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       final remaining = _computeRemaining();
       setState(() => _remaining = remaining);
-      if (remaining == Duration.zero) {
-        _timer?.cancel();
-        _notifyExpired();
-      }
+      if (remaining == Duration.zero) _timer?.cancel();
     });
-  }
-
-  void _notifyExpired() {
-    if (_expiredNotified) return;
-    _expiredNotified = true;
-    // Defer so we never trigger provider updates during build.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_refreshAfterExpiry());
-    });
-  }
-
-  /// Refreshes the subscription state once the countdown is at zero.
-  ///
-  /// - Renewed: the new expiry arrives via didUpdateWidget and the countdown
-  ///   restarts, so the loop below stops.
-  /// - Expired: isPremium turns false, the screen switches to the free view
-  ///   and this widget is disposed.
-  /// - Store hasn't confirmed yet (grace period / delayed renewal): retry a
-  ///   few times, then leave it to pull-to-refresh.
-  Future<void> _refreshAfterExpiry() async {
-    for (var attempt = 0; attempt < _maxRefreshAttempts; attempt++) {
-      if (!mounted || _computeRemaining() != Duration.zero) return;
-
-      setState(() => _refreshing = true);
-      try {
-        await widget.onExpired();
-      } catch (e) {
-        debugPrint('Auto refresh after expiry failed: $e');
-      }
-      if (!mounted) return;
-      setState(() => _refreshing = false);
-
-      if (attempt < _maxRefreshAttempts - 1) {
-        await Future.delayed(_retryDelay);
-      }
-    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_remaining == Duration.zero) return _buildWaiting();
+
     final days = _remaining.inDays;
     final hours = _remaining.inHours.remainder(24);
     final minutes = _remaining.inMinutes.remainder(60);
     final seconds = _remaining.inSeconds.remainder(60);
-
-    final total = widget.billingPeriod;
-    double? progress;
-    if (total != null && total.inSeconds > 0) {
-      progress = (_remaining.inSeconds / total.inSeconds).clamp(0.0, 1.0);
-    }
-
-    if (_remaining == Duration.zero) {
-      return Row(
-        children: [
-          if (_refreshing)
-            SizedBox(
-              width: 18.sp,
-              height: 18.sp,
-              child: const CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(_gold),
-              ),
-            )
-          else
-            Icon(Icons.hourglass_bottom_rounded, color: _gold, size: 20.sp),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Text(
-              _refreshing
-                  ? 'Subscription period ended. Updating your status…'
-                  : 'Waiting for the store to confirm your renewal. '
-                  'Pull down to refresh.',
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: Colors.white.withValues(alpha: 0.9),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,6 +695,39 @@ class _CountdownTimerState extends State<_CountdownTimer> {
             SizedBox(width: 8.w),
             _TimeTile(value: seconds, label: 'SEC'),
           ],
+        ),
+      ],
+    );
+  }
+
+  /// Countdown reached zero: RevenueCat is being re-checked, or has not
+  /// confirmed the renewal yet.
+  Widget _buildWaiting() {
+    return Row(
+      children: [
+        if (widget.verifying)
+          SizedBox(
+            width: 18.sp,
+            height: 18.sp,
+            child: const CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(_gold),
+            ),
+          )
+        else
+          Icon(Icons.hourglass_bottom_rounded, color: _gold, size: 20.sp),
+        SizedBox(width: 10.w),
+        Expanded(
+          child: Text(
+            widget.verifying
+                ? 'Confirming your renewal…'
+                : 'Waiting for the store to confirm your renewal. '
+                'Pull down to refresh.',
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
+          ),
         ),
       ],
     );
@@ -799,10 +808,12 @@ class _DetailsCard extends StatelessWidget {
   final DateTime? expiry;
   final bool isPromo;
 
+  static final DateFormat _dateFmt = DateFormat('MMM d, yyyy');
+  static final DateFormat _timeFmt = DateFormat('h:mm a');
+
   @override
   Widget build(BuildContext context) {
-    final dateFmt = DateFormat('MMM d, yyyy');
-    final timeFmt = DateFormat('h:mm a');
+    final expiry = this.expiry;
 
     final rows = <_DetailRow>[
       _DetailRow(
@@ -830,12 +841,12 @@ class _DetailsCard extends StatelessWidget {
               : willRenew
               ? 'Next renewal'
               : 'Valid until',
-          value: dateFmt.format(expiry!),
+          value: _dateFmt.format(expiry),
         ),
         _DetailRow(
           icon: Icons.schedule_rounded,
           label: 'Time',
-          value: timeFmt.format(expiry!),
+          value: _timeFmt.format(expiry),
         ),
         _DetailRow(
           icon: Icons.autorenew_rounded,
@@ -885,7 +896,7 @@ class _DetailsCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xff1D1F2C),
+                color: _ink,
               ),
             ),
           ),
@@ -943,7 +954,7 @@ class _DetailRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
-                color: valueColor ?? const Color(0xff1D1F2C),
+                color: valueColor ?? _ink,
               ),
             ),
           ),
@@ -982,14 +993,14 @@ class _BenefitsCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xff1D1F2C),
+                  color: _ink,
                 ),
               ),
             ],
           ),
           SizedBox(height: 12.h),
-          ...features.map(
-                (f) => Padding(
+          for (final feature in features)
+            Padding(
               padding: EdgeInsets.only(bottom: 8.h),
               child: Row(
                 children: [
@@ -1004,7 +1015,7 @@ class _BenefitsCard extends StatelessWidget {
                   SizedBox(width: 10.w),
                   Expanded(
                     child: Text(
-                      f,
+                      feature,
                       style: TextStyle(
                         fontSize: 13.sp,
                         color: const Color(0xff4A4C56),
@@ -1014,7 +1025,6 @@ class _BenefitsCard extends StatelessWidget {
                 ],
               ),
             ),
-          ),
         ],
       ),
     );
@@ -1046,7 +1056,7 @@ class _BillingIssueBanner extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w500,
-                color: const Color(0xff1D1F2C),
+                color: _ink,
               ),
             ),
           ),
@@ -1057,35 +1067,27 @@ class _BillingIssueBanner extends StatelessWidget {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Bottom button: paywall for free users, manage for subscribers
+// Bottom button: manage for store subscribers (hidden for free, lifetime and
+// promotional users)
 // ═════════════════════════════════════════════════════════════════════════════
 
 class _BottomAction extends StatelessWidget {
-  const _BottomAction({required this.service, required this.onShowPaywall});
+  const _BottomAction({required this.service});
 
   final SubscriptionService service;
-  final VoidCallback onShowPaywall;
 
   @override
   Widget build(BuildContext context) {
-    // Lifetime owners have nothing to buy or manage.
+    if (!service.isPremium) return const SizedBox.shrink();
     if (service.isLifetime) return const SizedBox.shrink();
-
-    final isPremium = service.isPremium;
-    final canManage = service.status.canManageInStore;
-
-    // Premium from a promo grant: nothing to manage in the store.
-    if (isPremium && !canManage) return const SizedBox.shrink();
+    if (!service.status.canManageInStore) return const SizedBox.shrink();
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
       child: PrimaryButton(
-        text: isPremium ? 'Manage Subscription' : 'Upgrade to Premium',
-        onPressed: service.isBusy
-            ? null
-            : isPremium
-            ? () => service.openManageSubscription()
-            : onShowPaywall,
+        text: 'Manage Subscription',
+        onPressed:
+        service.isBusy ? null : () => service.openManageSubscription(),
         child: service.isBusy
             ? SizedBox(
           height: 20.h,
@@ -1097,191 +1099,6 @@ class _BottomAction extends StatelessWidget {
         )
             : null,
       ),
-    );
-  }
-}
-
-// ═════════════════════════════════════════════════════════════════════════════
-// Plan card (free view)
-// ═════════════════════════════════════════════════════════════════════════════
-
-class _PlanCard extends StatelessWidget {
-  final String title;
-  final String price;
-  final String period;
-  final List<String> features;
-  final bool isCurrent;
-  final String? tag; // e.g. "Save 17%"
-  final String? trialLabel; // e.g. "7-day free trial"
-  final VoidCallback? onTap;
-
-  const _PlanCard({
-    required this.title,
-    required this.price,
-    required this.period,
-    required this.features,
-    required this.isCurrent,
-    this.tag,
-    this.trialLabel,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14.r),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: isCurrent ? AppColors.primaryColor : Colors.grey.shade300,
-            width: isCurrent ? 1.5 : 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 8.w,
-                        runSpacing: 4.h,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xff1D1F2C),
-                            ),
-                          ),
-                          if (isCurrent)
-                            const _Chip(text: 'Current', color: Colors.green),
-                          if (tag != null)
-                            _Chip(text: tag!, color: Colors.orange),
-                        ],
-                      ),
-                      SizedBox(height: 4.h),
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: price,
-                              style: TextStyle(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xff1D1F2C),
-                              ),
-                            ),
-                            TextSpan(
-                              text: ' $period',
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w400,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (trialLabel != null) ...[
-                        SizedBox(height: 4.h),
-                        Text(
-                          trialLabel!,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.blue.shade700,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                _StatusBadge(isCurrent: isCurrent),
-              ],
-            ),
-            SizedBox(height: 14.h),
-            ...features.map(
-                  (f) => Padding(
-                padding: EdgeInsets.only(bottom: 6.h),
-                child: Row(
-                  children: [
-                    Icon(Icons.check,
-                        size: 16.sp, color: Colors.green.shade600),
-                    SizedBox(width: 8.w),
-                    Text(
-                      f,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w400,
-                        color: const Color(0xff4A4C56),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99.r),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10.sp,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final bool isCurrent;
-
-  const _StatusBadge({required this.isCurrent});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22.w,
-      height: 22.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isCurrent ? Colors.green : Colors.grey.shade200,
-      ),
-      child: isCurrent
-          ? Icon(Icons.check, size: 14.sp, color: Colors.white)
-          : null,
     );
   }
 }

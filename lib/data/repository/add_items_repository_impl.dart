@@ -277,6 +277,33 @@ class AddItemRepositoryImpl implements AddItemRepository {
     return done ?? false;
   }
 
+  @override
+  Future<bool> prepareExistingItem({required String itemId}) async {
+    try {
+      final response = await _apiService.post(
+        ApiEndPoints.reGenerateTasks(itemId),
+      );
+      final status = response.statusCode ?? 0;
+
+      if (status >= 200 && status < 300) return true;
+
+      final message = _asJsonMap(response.data)?['message'];
+      _showError(
+        message is String && message.trim().isNotEmpty
+            ? message
+            : 'Failed to start task generation',
+      );
+      return false;
+    } on DioException catch (e) {
+      _showError(_dioMessage(e));
+      return false;
+    } catch (e) {
+      Log.error('prepareExistingItem failed: $e');
+      _showError(_genericError);
+      return false;
+    }
+  }
+
   // ================= SHARED REQUEST HANDLING =================
 
   Future<T?> _call<T>({

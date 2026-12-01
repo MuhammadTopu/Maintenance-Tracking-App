@@ -113,7 +113,7 @@ class CustomTaskCard extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text('Detail'),
+                        Text('Details', style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500),),
                         const SizedBox(width: 8),
                         Image.asset('assets/icons/arrow.png'),
                       ],

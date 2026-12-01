@@ -23,4 +23,6 @@ abstract class AddItemRepository {
   });
 
   Future<bool> generateTasks({required String itemId});
+
+  Future<bool> prepareExistingItem({required String itemId});
 }

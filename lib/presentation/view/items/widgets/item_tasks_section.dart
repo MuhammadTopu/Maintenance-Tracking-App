@@ -27,7 +27,7 @@ class ItemTasksSection extends StatelessWidget {
           }
           return _Panel(
             child: Text(
-              'No Upcoming Tasks found',
+              'No tasks found for this asset',
               style: TextStyle(fontSize: 14.sp),
             ),
           );

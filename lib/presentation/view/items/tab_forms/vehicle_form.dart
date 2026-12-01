@@ -76,7 +76,6 @@ class _VehicleFormState extends State<VehicleForm>
   final engineController = TextEditingController();
   final transmissionController = TextEditingController();
   final drivetrainController = TextEditingController();
-  final currentMileageController = TextEditingController();
   final averageMileagePerYearController = TextEditingController();
   final userNotesController = TextEditingController();
   final _image = AssetImageController();
@@ -93,7 +92,6 @@ class _VehicleFormState extends State<VehicleForm>
     engineController.dispose();
     transmissionController.dispose();
     drivetrainController.dispose();
-    currentMileageController.dispose();
     averageMileagePerYearController.dispose();
     userNotesController.dispose();
     _image.dispose();
@@ -110,7 +108,6 @@ class _VehicleFormState extends State<VehicleForm>
     engineController.clear();
     transmissionController.clear();
     drivetrainController.clear();
-    currentMileageController.clear();
     averageMileagePerYearController.clear();
     userNotesController.clear();
     _image.clear();
@@ -137,7 +134,6 @@ class _VehicleFormState extends State<VehicleForm>
     if (_year.value == null) return 'Please enter year of model';
     if (_date.value == null) return 'Please select a purchase date';
     return _validateOptionalNumber(mileageController, 'Total mileage') ??
-        _validateOptionalNumber(currentMileageController, 'Current mileage') ??
         _validateOptionalNumber(
           averageMileagePerYearController,
           'Average mileage per year',
@@ -155,7 +151,6 @@ class _VehicleFormState extends State<VehicleForm>
     engine: _nullIfEmpty(engineController.text),
     transmission: _nullIfEmpty(transmissionController.text),
     drivetrain: _nullIfEmpty(drivetrainController.text),
-    currentMileage: int.tryParse(currentMileageController.text.trim()),
     averageMileagePerYear: int.tryParse(
       averageMileagePerYearController.text.trim(),
     ),
@@ -234,8 +229,8 @@ class _VehicleFormState extends State<VehicleForm>
                             onChanged: (v) => _model.value = v,
                             onDisabledTap: brand == null
                                 ? () => AppToast.showToast(
-                              'Please select a Make first',
-                            )
+                                    'Please select a Make first',
+                                  )
                                 : null,
                           ),
                         ),
@@ -292,10 +287,7 @@ class _VehicleFormState extends State<VehicleForm>
           SizedBox(height: 20.h),
 
           /// IMAGE SECTION
-          AssetImagePicker(
-            title: 'Vehicle Photo',
-            controller: _image,
-          ),
+          AssetImagePicker(title: 'Vehicle Photo', controller: _image),
 
           SizedBox(height: 20.h),
 
@@ -319,26 +311,11 @@ class _VehicleFormState extends State<VehicleForm>
 
           SizedBox(height: 20.h),
 
-          Row(
-            children: [
-              Expanded(
-                child: CustomTextField(
-                  title: 'Current Mileage',
-                  hintText: 'Number',
-                  controller: currentMileageController,
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: CustomTextField(
-                  title: 'Average Mileage Per Year',
-                  hintText: 'Number',
-                  controller: averageMileagePerYearController,
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-            ],
+          CustomTextField(
+            title: 'Average Mileage Per Year',
+            hintText: 'Number',
+            controller: averageMileagePerYearController,
+            keyboardType: TextInputType.number,
           ),
 
           SizedBox(height: 20.h),

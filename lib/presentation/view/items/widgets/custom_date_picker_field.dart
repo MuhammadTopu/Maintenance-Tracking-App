@@ -19,6 +19,12 @@ class CustomDatePickerField extends StatelessWidget {
   final DateTime? selectedDate;
   final ValueChanged<DateTime> onDatePicked;
 
+  String _formatDate(DateTime date) {
+    final mm = date.month.toString().padLeft(2, '0');
+    final dd = date.day.toString().padLeft(2, '0');
+    return '$mm/$dd/${date.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -68,9 +74,7 @@ class CustomDatePickerField extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    selectedDate != null
-                        ? '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}'
-                        : hint,
+                    selectedDate != null ? _formatDate(selectedDate!) : hint,
                     style: TextStyle(
                       color: selectedDate != null
                           ? Colors.black

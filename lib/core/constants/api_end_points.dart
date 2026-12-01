@@ -56,6 +56,8 @@ class ApiEndPoints {
   static const String getAllPlane = '$baseUrl/api/admin/get-all-services';
   static String getOneItem(String itemId) =>
       '$baseUrl/api/items/get-item/$itemId';
+  static String reGenerateTasks(String itemId) =>
+      '$baseUrl/api/items/$itemId/generate';
   static String getQuestion(String itemId) =>
       '$baseUrl/api/items/$itemId/questions';
   static String generateTasks(String itemId) =>
@@ -94,10 +96,8 @@ class ApiEndPoints {
       '$baseUrl/api/items/toggle-task-status/$taskId';
 
   // notifications
-  static String notifications({
-    int page = 1,
-    int limit = 20,
-  }) => '$baseUrl/api/notifications?page=$page&limit=$limit';
+  static String notifications({int page = 1, int limit = 20}) =>
+      '$baseUrl/api/notifications?page=$page&limit=$limit';
 
   static const String readAllNotifications =
       '$baseUrl/api/notifications/read-all';

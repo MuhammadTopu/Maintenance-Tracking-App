@@ -1,3 +1,4 @@
+// REPLACES: your existing TermsAndConditions screen file (same path, same imports).
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -46,18 +47,26 @@ class TermsAndConditions extends StatelessWidget {
                   ),
                   SizedBox(height: 24.h),
 
+                  _buildSectionTitle('Eligibility'),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'You must be at least 13 years old (or the minimum age of digital consent in your jurisdiction) to create an account and use the app.',
+                    style: TextStyle(color: Colors.black54, fontSize: 16.sp),
+                  ),
+                  SizedBox(height: 24.h),
+
                   _buildSectionTitle('User Accounts'),
                   SizedBox(height: 8.h),
-                  _buildBulletPoint('You must provide accurate information during registration, including your name, email, phone number, and address'),
-                  _buildBulletPoint('You are responsible for keeping your login credentials secure'),
+                  _buildBulletPoint('You must provide accurate information during registration, including your name, email, and address'),
+                  _buildBulletPoint('You are responsible for keeping your login credentials secure and for all activity under your account'),
                   _buildBulletPoint('You agree not to share your account with others'),
-                  _buildBulletPoint('You must be at least 13 years old to create an account'),
+                  _buildBulletPoint('You must notify us immediately of any unauthorized use of your account'),
                   SizedBox(height: 24.h),
 
                   _buildSectionTitle('Account Deletion'),
                   SizedBox(height: 8.h),
                   Text(
-                    'You can delete your account and associated data at any time from within the app. Deletion takes up to 30 days to complete, and logging in during this period cancels the deletion request and restores your account. After 30 days, your account and associated data are permanently deleted. See our Privacy Policy for details on what data is deleted and what may be retained for legal purposes.',
+                    'You can delete your account and associated data at any time from within the app (Settings → Delete Account). Deletion takes up to 30 days to complete, and logging in during this period cancels the deletion request and restores your account. After 30 days, your account and associated data are permanently deleted. See our Privacy Policy for details on what data is deleted and what may be retained for legal purposes.',
                     style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                   ),
                   SizedBox(height: 24.h),
@@ -65,7 +74,7 @@ class TermsAndConditions extends StatelessWidget {
                   _buildSectionTitle('Description of Service'),
                   SizedBox(height: 8.h),
                   Text(
-                    'Maintenance Genie allows users to document, track, and manage maintenance-related tasks for vehicles, homes, and equipment, including the ability to capture and upload photos, receive AI-generated maintenance suggestions, view curated third-party maintenance discussions, and get AI-suggested nearby service providers based on your address. Features and functionality may be updated, modified, or discontinued at our discretion, with or without notice.',
+                    'Maintenance Genie allows users to document, track, and manage maintenance-related tasks for vehicles, homes, and equipment, including the ability to capture and upload photos and receipts, receive reminders, receive AI-generated maintenance suggestions, view curated third-party maintenance discussions, and get AI-suggested nearby service providers based on your address. Features and functionality may be updated, modified, or discontinued at our discretion, with or without notice.',
                     style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                   ),
                   SizedBox(height: 24.h),
@@ -73,7 +82,7 @@ class TermsAndConditions extends StatelessWidget {
                   _buildSectionTitle('Premium Features and Subscriptions'),
                   SizedBox(height: 8.h),
                   Text(
-                    'Certain features, such as service provider suggestions and community forum content, are available only through a paid subscription. Subscription and purchase management is handled by our third-party provider, RevenueCat, together with your app store account (Google Play or Apple App Store). Subscriptions may renew automatically unless cancelled before the renewal date through your app store account settings. Fees are non-refundable except where required by applicable law.',
+                    'Certain features, such as AI-generated maintenance tasks, receipt attachments, service provider suggestions, and community forum content, are available only through a paid subscription. Subscription and purchase management is handled by our third-party provider, RevenueCat, together with your app store account (Google Play or Apple App Store). Subscriptions may renew automatically unless cancelled before the renewal date through your app store account settings. Deleting your account does not cancel your subscription. Fees are non-refundable except where required by applicable law.',
                     style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                   ),
                   SizedBox(height: 24.h),
@@ -86,10 +95,18 @@ class TermsAndConditions extends StatelessWidget {
                   ),
                   SizedBox(height: 24.h),
 
-                  _buildSectionTitle('Data Usage'),
+                  _buildSectionTitle('AI Suggestions and Service Providers'),
+                  SizedBox(height: 8.h),
+                  _buildBulletPoint('Maintenance tasks, service intervals, and other suggestions are generated using AI based on the details you enter, and may be incomplete or inaccurate'),
+                  _buildBulletPoint('Suggested service providers are based on your address and may direct you to an external map or search link'),
+                  _buildBulletPoint('We do not endorse, verify, or guarantee any service provider, and we are not responsible for their services'),
+                  _buildBulletPoint('You are responsible for deciding whether to act on any suggestion'),
+                  SizedBox(height: 24.h),
+
+                  _buildSectionTitle('User Content'),
                   SizedBox(height: 8.h),
                   Text(
-                    'We collect and store information you enter to improve your experience, including using your address to generate AI-suggested links to nearby service providers. See our Privacy Policy for details on how we protect and use your data.',
+                    'You retain ownership of the photos, receipts, text, and notes you submit for your own record-keeping, but grant us a limited license to store, process, and display them as needed to operate the app. You are responsible for the content you submit and confirm you have the necessary rights to share it.',
                     style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                   ),
                   SizedBox(height: 24.h),
@@ -99,20 +116,30 @@ class TermsAndConditions extends StatelessWidget {
                   _buildBulletPoint('Do not use the app for unlawful purposes'),
                   _buildBulletPoint('Do not attempt to gain unauthorized access to other accounts or systems'),
                   _buildBulletPoint('Do not interfere with or disrupt the app\'s operation'),
+                  _buildBulletPoint('Do not reverse-engineer or attempt to extract the source code of the app, except as permitted by law'),
+                  _buildBulletPoint('Do not use the app to transmit malware, spam, or harmful code'),
+                  SizedBox(height: 24.h),
+
+                  _buildSectionTitle('Intellectual Property'),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'The app and its content, features, and functionality are owned by Big Lick Enterprises and protected by applicable intellectual property laws. Third-party forum content displayed in the app remains the property of its original authors and platforms.',
+                    style: TextStyle(color: Colors.black54, fontSize: 16.sp),
+                  ),
+                  SizedBox(height: 24.h),
+
+                  _buildSectionTitle('Third-Party Services'),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'The app relies on third-party services, including Firebase (Google LLC), RevenueCat, your app store, and an AI service provider. Your use of the app is also subject to the applicable terms of these providers.',
+                    style: TextStyle(color: Colors.black54, fontSize: 16.sp),
+                  ),
                   SizedBox(height: 24.h),
 
                   _buildSectionTitle('Limitations'),
                   SizedBox(height: 8.h),
                   Text(
                     'We do not guarantee that AI-generated maintenance suggestions, service intervals, third-party forum content, or suggested service providers will be 100% accurate or appropriate for your situation. Always consult your owner\'s manual or a certified professional when needed. The app is provided "as is" without warranties of any kind, and we are not liable for any indirect or consequential damages arising from your use of the app.',
-                    style: TextStyle(color: Colors.black54, fontSize: 16.sp),
-                  ),
-                  SizedBox(height: 24.h),
-
-                  _buildSectionTitle('Intellectual Property'),
-                  SizedBox(height: 8.h),
-                  Text(
-                    'The app and its content, features, and functionality are owned by Big Lick Enterprises and protected by applicable intellectual property laws. You retain ownership of content you submit, but grant us a limited license to store and display it as needed to operate the app. Third-party forum content displayed in the app remains the property of its original authors and platforms.',
                     style: TextStyle(color: Colors.black54, fontSize: 16.sp),
                   ),
                   SizedBox(height: 24.h),

@@ -7,6 +7,7 @@ sealed class Item {
       : id = _asString(json['id']) ?? '',
         name = _asString(json['name']) ?? '',
         userNotes = _asString(json['user_notes']),
+        premiumGenerated = _asBool(json['premium_generated']),
         createdAt = _asString(json['created_at']),
         currentDate = _asString(json['current_date']),
         imageUrl = ApiEndPoints.resolveImageUrl(_asString(json['image_url'])),
@@ -30,7 +31,7 @@ sealed class Item {
   final String id;
   final String name;
   final String? userNotes;
-
+  final bool premiumGenerated;
   final String? createdAt;
   final String? currentDate;
 
@@ -214,6 +215,16 @@ int? _asInt(dynamic value) {
   if (value is num) return value.toInt();
   if (value is String) return int.tryParse(value.trim());
   return null;
+}
+
+bool _asBool(dynamic value) {
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  if (value is String) {
+    final text = value.trim().toLowerCase();
+    return text == 'true' || text == '1';
+  }
+  return false;
 }
 
 List<String> _asStringList(dynamic value) {

@@ -9,6 +9,7 @@ import '../../../shared/custom_item_app_bar.dart';
 import '../../view_models/add_item_provider.dart';
 import '../../view_models/all_item_list_provider.dart';
 import '../../view_models/question_provider.dart';
+import '../../../domain/entities/existing_item_flow_args.dart';
 import '../../../data/models/guided_answer_model.dart';
 import '../../../data/models/question_response_model.dart';
 import 'answers_review_screen.dart';
@@ -54,6 +55,13 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
   }
 
   Future<void> _createItemAndLoadQuestions() async {
+
+    final routeArgs = ModalRoute.of(context)?.settings.arguments;
+    if (routeArgs is ExistingItemFlowArgs) {
+      await _prepareExistingItem(routeArgs);
+      return;
+    }
+
     final addItemProvider = context.read<AddItemProvider>();
     final allItemProvider = context.read<AllItemListProvider>();
     final questionProvider = context.read<QuestionProvider>();
@@ -87,6 +95,33 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
     unawaited(allItemProvider.getAllItem());
 
     if (!mounted) return;
+    await _loadQuestions();
+  }
+
+  /// The item already exists (it was added before the user went premium), so
+  /// nothing is saved here. The server prepares it, then the same question flow
+  /// as for a new item runs.
+  Future<void> _prepareExistingItem(ExistingItemFlowArgs args) async {
+    final addItemProvider = context.read<AddItemProvider>();
+    final questionProvider = context.read<QuestionProvider>();
+
+    questionProvider.reset();
+    questionProvider.setIsGenerateLoading(true);
+
+    final prepared = await addItemProvider.prepareExistingItem(args.itemId);
+    if (!prepared) {
+      questionProvider.setIsGenerateLoading(false);
+      _close();
+      return;
+    }
+
+    _itemId = args.itemId;
+    _category = args.category;
+
+    if (!mounted) {
+      questionProvider.setIsGenerateLoading(false);
+      return;
+    }
     await _loadQuestions();
   }
 

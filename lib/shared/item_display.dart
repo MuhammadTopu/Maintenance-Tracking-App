@@ -5,7 +5,7 @@ const String kNotAvailable = 'N/A';
 String? formatApiDate(String? iso, {String pattern = 'yyyy-MM-dd'}) {
   if (iso == null || iso.trim().isEmpty) return null;
   final parsed = DateTime.tryParse(iso);
-  if (parsed == null) return iso; // unexpected format: show it as received
+  if (parsed == null) return iso;
   return DateFormat(pattern).format(parsed);
 }
 
@@ -27,7 +27,6 @@ List<MapEntry<String, String>> itemInfoRows(Item item) {
       _Field('Model', v.model, alwaysShow: true),
       _Field('Year', v.yearOfTheModel, alwaysShow: true),
       _Field('Purchase Date', formatApiDate(v.purchaseDate), alwaysShow: true),
-      _Field('Current Mileage', _miles(v.currentMileage), alwaysShow: true),
       _Field('Total Mileage', _miles(v.totalMileage), alwaysShow: true),
       _Field('Avg. Mileage / Year', _miles(v.averageMileagePerYear),
           alwaysShow: true),

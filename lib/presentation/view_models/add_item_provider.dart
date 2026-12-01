@@ -12,6 +12,7 @@ class AddItemProvider extends ChangeNotifier {
   // ================= STATE =================
   bool isLoading = false;
   bool isModelLoading = false;
+  bool isPreparingExisting = false;
 
   String? lastAddedItemId;
   List<String> modelList = [];
@@ -63,6 +64,24 @@ class AddItemProvider extends ChangeNotifier {
 
     Log.debug('Item added with id: $itemId');
     return itemId != null;
+  }
+
+  Future<bool> prepareExistingItem(String itemId) async {
+    if (isPreparingExisting) return false;
+
+    isPreparingExisting = true;
+    notifyListeners();
+
+    var prepared = false;
+    try {
+      prepared = await _repository.prepareExistingItem(itemId: itemId);
+    } catch (e) {
+      Log.error('prepareExistingItem failed: $e');
+    } finally {
+      isPreparingExisting = false;
+      notifyListeners();
+    }
+    return prepared;
   }
 
   // ================= RESET =================

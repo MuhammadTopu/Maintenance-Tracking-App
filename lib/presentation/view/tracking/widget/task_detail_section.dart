@@ -61,7 +61,7 @@ class TaskInfoSection extends StatelessWidget {
 
     final showEstimateNote =
         task.manufacturerIntervalUncertain &&
-            isMeaningful(task.recommendedInterval);
+        isMeaningful(task.recommendedInterval);
 
     return _SectionCard(
       child: Column(
@@ -102,7 +102,7 @@ class TaskInfoSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'The interval is an estimate. Confirm it with the '
-                        "manufacturer's guidance.",
+                    "manufacturer's guidance.",
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: Colors.grey.shade600,
@@ -142,17 +142,20 @@ class _DetailRow extends StatelessWidget {
         Expanded(
           child: row.isPriority
               ? Align(
-            alignment: Alignment.centerLeft,
-            child: _PriorityPill(priority: row.value),
-          )
-              : Text(
-            row.value,
-            style: TextStyle(
-              color: const Color(0xff1D1F2C),
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
+                  alignment: Alignment.centerRight,
+                  child: _PriorityPill(priority: row.value),
+                )
+              : Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    row.value,
+                    style: TextStyle(
+                      color: const Color(0xff1D1F2C),
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
         ),
       ],
     );
@@ -205,10 +208,7 @@ class MaintenanceHistorySection extends StatelessWidget {
           if (history.isEmpty)
             Text(
               'No maintenance history available',
-              style: TextStyle(
-                color: const Color(0xff4A4C56),
-                fontSize: 14.sp,
-              ),
+              style: TextStyle(color: const Color(0xff4A4C56), fontSize: 14.sp),
             )
           else
             for (final line in history)
@@ -281,10 +281,7 @@ class ShopSuggestionsSection extends StatelessWidget {
           if (shops.isEmpty)
             Text(
               'No shop suggestions available for this task',
-              style: TextStyle(
-                color: const Color(0xff4A4C56),
-                fontSize: 14.sp,
-              ),
+              style: TextStyle(color: const Color(0xff4A4C56), fontSize: 14.sp),
             )
           else
             for (var i = 0; i < shops.length; i++) ...[

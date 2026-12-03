@@ -15,6 +15,7 @@ import 'core/providers/app_providers.dart';
 import 'core/services/navigation_service.dart';
 import 'core/services/notification/notification_service.dart';
 import 'core/services/role/role_service.dart';
+import 'core/services/storage/shared_pref_service.dart';
 import 'core/services/subscription/subscription_service.dart';
 import 'firebase_options.dart';
 import 'presentation/view_models/notification_provider.dart';
@@ -119,6 +120,7 @@ Future<void> _initializeApp() async {
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     await ScreenUtil.ensureScreenSize();
     await diConfig();
+    await SharedPrefService.init();
   } catch (e, stackTrace) {
     debugPrint('Initialization Error: $e');
     debugPrintStack(stackTrace: stackTrace);

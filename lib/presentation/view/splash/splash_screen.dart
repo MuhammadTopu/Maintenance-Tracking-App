@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../app/controller/splash_controller.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/services/storage/terms_storage_service.dart';
 import '../../../shared/common_widgets.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -51,6 +52,17 @@ class _SplashScreenState extends State<SplashScreen>
     controller.init();
   }
 
+  Future<void> _openAuthRoute(String targetRoute) async {
+    final accepted = await TermsStorageService.isAccepted();
+    if (!mounted) return;
+
+    if (accepted) {
+      Navigator.pushNamed(context, targetRoute);
+    } else {
+      Navigator.pushNamed(context, RouteName.terms, arguments: targetRoute);
+    }
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -70,7 +82,6 @@ class _SplashScreenState extends State<SplashScreen>
             final isTablet = screenWidth >= 600;
             final isLargeTablet = screenWidth >= 900;
 
-            // Cap content width on tablets so text/buttons don't stretch
             final maxContentWidth = isLargeTablet
                 ? 480.0
                 : isTablet
@@ -99,10 +110,12 @@ class _SplashScreenState extends State<SplashScreen>
                 AnimatedBuilder(
                   animation: _controller,
                   builder: (context, child) {
-                    final curvedValue =
-                    Curves.easeInOut.transform(_controller.value);
+                    final curvedValue = Curves.easeInOut.transform(
+                      _controller.value,
+                    );
 
-                    final currentTop = centeredTop +
+                    final currentTop =
+                        centeredTop +
                         (topPositionAfter - centeredTop) * curvedValue;
 
                     return Positioned(
@@ -154,20 +167,13 @@ class _SplashScreenState extends State<SplashScreen>
                               SizedBox(height: 20.h),
                               PrimaryButton(
                                 text: "Log In",
-                                onPressed: () {
-                                  Navigator.pushNamed(context, RouteName.login);
-                                },
+                                onPressed: () => _openAuthRoute(RouteName.login),
                               ),
                               SizedBox(height: 10.h),
                               PrimaryButton(
                                 variant: ButtonVariant.outlined,
                                 text: "Sign Up",
-                                onPressed: () {
-                                  Navigator.pushNamed(
-                                    context,
-                                    RouteName.signup,
-                                  );
-                                },
+                                onPressed: () => _openAuthRoute(RouteName.signup),
                               ),
                             ],
                           ),

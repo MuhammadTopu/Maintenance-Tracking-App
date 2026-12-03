@@ -99,7 +99,8 @@ class AppRoutes {
         return _buildRoute(const TrackingDetailScreen(), settings);
 
       case RouteName.itemDetails:
-        return _buildRoute(const ItemDetailsScreen(), settings);
+        final itemId = settings.arguments as String?;
+        return _buildRoute(ItemDetailsScreen(itemId: itemId), settings);
 
       case RouteName.itemAddQuestion:
         return _buildRoute(const ItemAddQuestionScreen(), settings);

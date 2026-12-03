@@ -102,7 +102,7 @@ class About extends StatelessWidget {
                             text: 'Questions or feedback? Reach us at ',
                           ),
                           TextSpan(
-                            text: 'admin@biglickenterprises.com',
+                            text: 'support@biglickenterprises.com',
                             style: TextStyle(
                               color: Colors.blue,
                               decoration: TextDecoration.underline,

@@ -6,7 +6,9 @@ import 'package:provider/provider.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../core/constants/api_end_points.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_links.dart';
 import '../../../core/di/di_configs.dart';
+import '../../../core/helper/external_link.dart';
 import '../../../core/services/role/role_service.dart';
 import '../../../domain/repository/support_mail_repository.dart';
 import '../../../shared/custom_app_bar.dart';
@@ -25,7 +27,7 @@ class _ProfileMenuState extends State<ProfileMenu> {
   Widget build(BuildContext context) {
     final getMeProvider = context.watch<UserProvider>();
     final isPremium = context.select<RoleService, bool>(
-          (role) => role.isPremium,
+      (role) => role.isPremium,
     );
 
     return Scaffold(
@@ -36,7 +38,7 @@ class _ProfileMenuState extends State<ProfileMenu> {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                CustomAppBar(), 
+                CustomAppBar(),
                 SizedBox(height: 20),
                 Stack(
                   children: [
@@ -256,9 +258,7 @@ class _ProfileMenuState extends State<ProfileMenu> {
                         "assets/icons/arrow_right.png",
                         scale: 1.9,
                       ),
-                      onTap: () {
-                        Navigator.pushNamed(context, RouteName.privacyPolicy);
-                      },
+                      onTap: () => openExternalLink(AppLinks.privacyPolicy),
                     ),
                     ListTile(
                       leading: Image.asset(
@@ -270,9 +270,8 @@ class _ProfileMenuState extends State<ProfileMenu> {
                         "assets/icons/arrow_right.png",
                         scale: 1.9,
                       ),
-                      onTap: () {
-                        Navigator.pushNamed(context, RouteName.terms);
-                      },
+                      onTap: () =>
+                          openExternalLink(AppLinks.termsAndConditions),
                     ),
                     ListTile(
                       leading: Image.asset(

@@ -139,23 +139,30 @@ class _DetailRow extends StatelessWidget {
             ),
           ),
         ),
+        SizedBox(width: 8.w,),
+        Text(
+          ':',
+          style: TextStyle(
+            color: Colors.grey.shade700,
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        SizedBox(width: 8.w,),
         Expanded(
           child: row.isPriority
               ? Align(
-                  alignment: Alignment.centerRight,
+                  alignment: Alignment.centerLeft,
                   child: _PriorityPill(priority: row.value),
                 )
-              : Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    row.value,
-                    style: TextStyle(
-                      color: const Color(0xff1D1F2C),
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
+              : Text(
+                row.value,
+                style: TextStyle(
+                  color: const Color(0xff1D1F2C),
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w400,
                 ),
+              ),
         ),
       ],
     );

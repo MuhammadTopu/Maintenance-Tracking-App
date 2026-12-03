@@ -25,11 +25,11 @@ class YearDropdownField extends StatelessWidget {
 
     final years = List<int>.generate(
       lastYear - startYear + 1,
-          (i) => startYear + i,
+          (i) => lastYear - i,
     );
 
     final int focusYear = int.tryParse(selectedYear ?? '') ?? currentYear;
-    final int focusIndex = (focusYear - startYear).clamp(0, years.length - 1);
+    final int focusIndex = (lastYear - focusYear).clamp(0, years.length - 1);
 
     const double itemExtent = 48;
     final ScrollController controller = ScrollController();
@@ -45,9 +45,12 @@ class YearDropdownField extends StatelessWidget {
         final sheetHeight = MediaQuery.of(sheetContext).size.height * 0.6;
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!controller.hasClients) return;
           final offset =
               (focusIndex * itemExtent) - (sheetHeight / 2) + (itemExtent / 2);
-          controller.jumpTo(offset.clamp(0, controller.position.maxScrollExtent));
+          controller.jumpTo(
+            offset.clamp(0.0, controller.position.maxScrollExtent),
+          );
         });
 
         return SizedBox(

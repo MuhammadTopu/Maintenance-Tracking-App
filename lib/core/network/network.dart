@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:maintenance_genie/core/services/storage/token_storage_service.dart';
 
 import '../constants/api_end_points.dart';
 import '../helper/logger.dart';
+import 'auth_interceptor.dart';
 
 class Network {
   static final Network _instance = Network._internal();
@@ -15,8 +15,8 @@ class Network {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiEndPoints.baseUrl,
-        connectTimeout: const Duration(seconds: 60),
-        receiveTimeout: const Duration(seconds: 60),
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -24,35 +24,44 @@ class Network {
       ),
     );
 
+    dio.interceptors.add(AuthInterceptor(dio: dio));
+
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          final token = await TokenStorageService.instance.getToken();
-
-          if (token != null && token.isNotEmpty) {
-            options.headers['Authorization'] = 'Bearer $token';
-          }
-
+        onRequest: (options, handler) {
           Log.info('REQUEST');
-          Log.debug('${options.method} ${options.uri}\n\nHeaders: ${options.headers}\n\nData: ${options.data}');
-
+          Log.debug(
+            '${options.method} ${options.uri}\n\nHeaders: ${options.headers}\n\nData: ${options.data}',
+          );
           handler.next(options);
         },
-
         onResponse: (response, handler) {
           Log.info('RESPONSE');
-          Log.debug('${response.requestOptions.method} ${response.requestOptions.uri}\n\nStatus: ${response.statusCode}\n\nData: ${response.data}',);
-
+          Log.debug(
+            '${response.requestOptions.method} ${response.requestOptions.uri}\n\nStatus: ${response.statusCode}\n\nData: ${response.data}',
+          );
           handler.next(response);
         },
-
         onError: (error, handler) {
-          Log.error(
-            'API ERROR',
-            error: error,
-            stackTrace: error.stackTrace,
-          );
+          Log.error('''
+══════════ API ERROR ══════════
+URL         : ${error.requestOptions.uri}
+METHOD      : ${error.requestOptions.method}
+STATUS CODE : ${error.response?.statusCode}
 
+HEADERS:
+${error.requestOptions.headers}
+
+REQUEST:
+${error.requestOptions.data}
+
+RESPONSE:
+${error.response?.data}
+
+MESSAGE:
+${error.message}
+═══════════════════════════════
+''');
           handler.next(error);
         },
       ),

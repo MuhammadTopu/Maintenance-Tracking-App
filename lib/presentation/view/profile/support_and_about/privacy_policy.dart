@@ -1,11 +1,9 @@
-// REPLACES: your existing PrivacyPolicy screen file (same path, same imports).
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../shared/custom_item_app_bar.dart';
 
-/// Content will never grow wider than this, so text stays readable
-/// on tablets, foldables, and desktop/web instead of stretching edge-to-edge.
 const double _kMaxContentWidth = 700.0;
 
 class PrivacyPolicy extends StatefulWidget {
@@ -262,8 +260,6 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
     );
   }
 
-  /// Scales horizontal padding by breakpoint so content doesn't hug the
-  /// edges on tablets/desktop, while staying compact on phones.
   double _responsiveHorizontalPadding(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth >= 1024) {

@@ -6,8 +6,6 @@ import '../../../../core/services/storage/terms_storage_service.dart';
 import '../../../../shared/common_widgets.dart';
 import '../../../../shared/custom_item_app_bar.dart';
 
-/// Content will never grow wider than this, so text stays readable
-/// on tablets, foldables, and desktop/web instead of stretching edge-to-edge.
 const double _kMaxContentWidth = 700.0;
 
 class TermsAndConditions extends StatefulWidget {
@@ -24,18 +22,15 @@ class _TermsAndConditionsState extends State<TermsAndConditions> {
     if (_isSaving) return;
     setState(() => _isSaving = true);
 
-    // Route chosen on the splash screen (login or signup).
     final args = ModalRoute.of(context)?.settings.arguments;
     final String nextRoute = args is String ? args : RouteName.login;
 
     try {
       await TermsStorageService.setAccepted();
     } catch (_) {
-      // Even if saving fails, let the user continue.
     }
 
     if (!mounted) return;
-    // Replace the terms screen so Back from login/signup returns to splash.
     Navigator.pushReplacementNamed(context, nextRoute);
   }
 
@@ -48,7 +43,6 @@ class _TermsAndConditionsState extends State<TermsAndConditions> {
       body: SafeArea(
         child: Column(
           children: [
-            // ---------- Scrollable content ----------
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
@@ -534,7 +528,6 @@ class _TermsAndConditionsState extends State<TermsAndConditions> {
               ),
             ),
 
-            // ---------- Always-visible bottom button ----------
             Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(
@@ -564,8 +557,6 @@ class _TermsAndConditionsState extends State<TermsAndConditions> {
     );
   }
 
-  /// Scales horizontal padding by breakpoint so content doesn't hug the
-  /// edges on tablets/desktop, while staying compact on phones.
   double _responsiveHorizontalPadding(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth >= 1024) {

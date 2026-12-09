@@ -119,7 +119,6 @@ class _ProfileMenuState extends State<ProfileMenu> {
                     }
                   },
                 ),
-                // FutureBuilder for Email
                 FutureBuilder<String?>(
                   future: getMeProvider.getUserEmail(),
                   builder: (context, snapshot) {

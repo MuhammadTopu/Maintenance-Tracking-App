@@ -116,10 +116,6 @@ class _TrackingScreenState extends State<TrackingScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Filter dropdown
-  // ---------------------------------------------------------------------------
-
   Widget _buildFilterDropdown() {
     return Consumer<ItemTaskListProvider>(
       builder: (context, provider, _) {
@@ -174,10 +170,6 @@ class _TrackingScreenState extends State<TrackingScreen> {
     if (!provider.hasCounts) return filter.label;
     return '${filter.label} (${provider.counts.of(filter)})';
   }
-
-  // ---------------------------------------------------------------------------
-  // Body
-  // ---------------------------------------------------------------------------
 
   Widget _buildBody(ItemTaskListProvider provider) {
     final tasks = provider.tasks;

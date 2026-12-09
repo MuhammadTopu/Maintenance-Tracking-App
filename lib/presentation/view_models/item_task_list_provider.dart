@@ -52,10 +52,6 @@ class ItemTaskListProvider extends ChangeNotifier {
   _TaskBucket get _selected => _buckets[_selectedFilter]!;
   _TaskBucket get _all => _buckets[TaskFilter.all]!;
 
-  // ---------------------------------------------------------------------------
-  // Tracking screen state (the selected filter tab)
-  // ---------------------------------------------------------------------------
-
   TaskFilter get selectedFilter => _selectedFilter;
 
   List<TaskResponse> get tasks => UnmodifiableListView<TaskResponse>(
@@ -78,10 +74,6 @@ class ItemTaskListProvider extends ChangeNotifier {
   TaskCounts get counts => _counts;
   bool get hasCounts => _countsKnown;
 
-  // ---------------------------------------------------------------------------
-  // Dashboard state
-  // ---------------------------------------------------------------------------
-
   List<TaskResponse> get dashboardTasks {
     final all = _all.tasks;
     return UnmodifiableListView<TaskResponse>(
@@ -93,10 +85,6 @@ class ItemTaskListProvider extends ChangeNotifier {
   bool get hasDashboardError => _all.failed && _all.tasks.isEmpty;
 
   TaskResponse? get upcomingTask => _upcomingTask;
-
-  // ---------------------------------------------------------------------------
-  // Loading
-  // ---------------------------------------------------------------------------
 
   Future<void> ensureDashboardLoaded() => _ensureLoaded(TaskFilter.all);
 
@@ -246,10 +234,6 @@ class ItemTaskListProvider extends ChangeNotifier {
     _upcomingTask = found;
     _notify();
   }
-
-  // ---------------------------------------------------------------------------
-  // Mutations
-  // ---------------------------------------------------------------------------
 
   void applyTaskUpdate(
       TaskResponse updated, {

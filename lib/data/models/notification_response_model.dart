@@ -32,10 +32,6 @@ enum NotificationType {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Small parsing helpers
-// -----------------------------------------------------------------------------
-
 String? _string(Object? value) {
   if (value == null) return null;
   final text = value.toString().trim();
@@ -86,10 +82,6 @@ Map<String, dynamic> decodeNotificationData(Object? raw) {
 
   return (itemId: itemId, taskId: taskId);
 }
-
-// -----------------------------------------------------------------------------
-// One notification
-// -----------------------------------------------------------------------------
 
 class AppNotification {
   const AppNotification({
@@ -157,10 +149,6 @@ class AppNotification {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Where a tap should go
-// -----------------------------------------------------------------------------
-
 class NotificationTarget {
   const NotificationTarget({required this.type, this.itemId, this.taskId});
 
@@ -191,10 +179,6 @@ class NotificationTarget {
     );
   }
 }
-
-// -----------------------------------------------------------------------------
-// GET /notifications
-// -----------------------------------------------------------------------------
 
 class NotificationListResponse {
   const NotificationListResponse({

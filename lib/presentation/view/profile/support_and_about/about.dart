@@ -1,13 +1,8 @@
-// REPLACES: your existing About screen file (same path, same imports).
-// Rebuilt in the same structure as the Privacy Policy / Terms screens:
-// responsive padding, max content width and screenutil sizes throughout.
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../shared/custom_item_app_bar.dart';
 
-/// Content will never grow wider than this, so text stays readable
-/// on tablets, foldables, and desktop/web instead of stretching edge-to-edge.
 const double _kMaxContentWidth = 700.0;
 
 class About extends StatelessWidget {

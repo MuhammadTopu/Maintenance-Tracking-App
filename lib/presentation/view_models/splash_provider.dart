@@ -7,6 +7,6 @@ class SplashProvider extends ChangeNotifier {
 
   void displayContent() {
     _showContent = true;
-    notifyListeners(); // Notify listeners to rebuild
+    notifyListeners();
   }
 }

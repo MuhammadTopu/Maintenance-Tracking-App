@@ -88,7 +88,6 @@ class _SplashScreenState extends State<SplashScreen>
                 ? 420.0
                 : screenWidth;
 
-            // Logo size
             final imageHeight = (screenHeight * 0.28).clamp(160.0, 320.0);
 
             final titleFontSize = (screenWidth * 0.06).clamp(20.0, 30.0);
@@ -97,9 +96,7 @@ class _SplashScreenState extends State<SplashScreen>
             final horizontalPadding = isTablet ? 0.0 : 40.w;
             final bottomPadding = isTablet ? 40.h : 60.h;
 
-            // Vertical center position for the logo (before content shows)
             final centeredTop = (screenHeight - imageHeight) / 2;
-            // Final position once content is shown: 100.h padding from top
             final topPositionAfter = 100.h;
 
             debugPrint('------------> $screenHeight');

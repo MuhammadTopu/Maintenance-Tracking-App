@@ -44,10 +44,6 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Details
-// -----------------------------------------------------------------------------
-
 class TaskInfoSection extends StatelessWidget {
   const TaskInfoSection({super.key, required this.task});
 
@@ -195,10 +191,6 @@ class _PriorityPill extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Maintenance history
-// -----------------------------------------------------------------------------
-
 class MaintenanceHistorySection extends StatelessWidget {
   const MaintenanceHistorySection({super.key, required this.history});
 
@@ -250,10 +242,6 @@ class MaintenanceHistorySection extends StatelessWidget {
     );
   }
 }
-
-// -----------------------------------------------------------------------------
-// Shop suggestions
-// -----------------------------------------------------------------------------
 
 class ShopSuggestionsSection extends StatelessWidget {
   const ShopSuggestionsSection({super.key, required this.shops});

@@ -41,14 +41,12 @@ class _EditProfileState extends State<EditProfile> {
     super.dispose();
   }
 
-  // ================= SNACKBAR =================
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  // ================= INPUT DECORATION =================
   InputDecoration _decoration(String hint) {
     return InputDecoration(
       hintText: hint,
@@ -65,7 +63,6 @@ class _EditProfileState extends State<EditProfile> {
     );
   }
 
-  // ================= IMAGE PICK / UPLOAD =================
   Future<void> _pick(ImageSource source) async {
     final file = await ImageHelper.pick(context, source);
     if (file == null || !mounted) return;
@@ -225,7 +222,6 @@ class _EditProfileState extends State<EditProfile> {
 
               SizedBox(height: 20.h),
 
-              // ================= PROFILE IMAGE =================
               GestureDetector(
                 onTap: _showImagePicker,
                 child: Stack(
@@ -295,7 +291,6 @@ class _EditProfileState extends State<EditProfile> {
 
               const SizedBox(height: 15),
 
-              // ================= FORM =================
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
@@ -322,7 +317,6 @@ class _EditProfileState extends State<EditProfile> {
 
                     SizedBox(height: 30.h),
 
-                    // ================= SAVE BUTTON =================
                     Consumer<UserProvider>(
                       builder: (_, provider, __) {
                         return SizedBox(

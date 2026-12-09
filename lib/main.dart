@@ -61,7 +61,6 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Register BEFORE runApp and before NotificationService.initialize().
   FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
 
   await NotificationService.instance.initialize(

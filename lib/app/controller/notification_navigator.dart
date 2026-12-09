@@ -21,9 +21,7 @@ class NotificationNavigator {
   bool _homeReady = false;
   bool _opening = false;
 
-  // ---------------------------------------------------------------------------
   // Entry points
-  // ---------------------------------------------------------------------------
 
   void handleTap(Map<String, dynamic> payload) {
     unawaited(NotificationService.instance.cancelAllNotifications());
@@ -52,10 +50,7 @@ class NotificationNavigator {
 
   void discardPending() => _pending = null;
 
-  // ---------------------------------------------------------------------------
   // Navigation
-  // ---------------------------------------------------------------------------
-
   Future<void> _goTo(NotificationTarget target) async {
     final navigator = navigatorKey.currentState;
     final context = navigatorKey.currentContext;

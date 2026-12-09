@@ -9,7 +9,7 @@ import 'package:maintenance_genie/presentation/view/auth/sign_up/verify_email_ot
 import 'package:maintenance_genie/presentation/view/items/add_item_screen.dart';
 import 'package:maintenance_genie/presentation/view/items/item_details_screen.dart';
 import 'package:maintenance_genie/presentation/view/notification/notification_screen.dart';
-import 'package:maintenance_genie/presentation/view/parent/screen/parent_screen.dart';
+import 'package:maintenance_genie/presentation/view/parent/parent_screen.dart';
 import 'package:maintenance_genie/presentation/view/profile/general/edit_profile.dart';
 import 'package:maintenance_genie/presentation/view/profile/general/security.dart';
 import 'package:maintenance_genie/presentation/view/profile/support_and_about/about.dart';
@@ -168,7 +168,7 @@ class UnknownRouteScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   Navigator.of(context).pushNamedAndRemoveUntil(
-                    RouteName.splash, // or RouteName.login
+                    RouteName.splash,
                     (route) => false,
                   );
                 },

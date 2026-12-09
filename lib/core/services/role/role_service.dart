@@ -20,7 +20,6 @@ class RoleService extends ChangeNotifier {
 
   static const String _prefsKey = 'role_sync_key';
 
-  /// Attempts to see the new role on the backend (webhook lag).
   static const List<Duration> _retryDelays = <Duration>[
     Duration.zero,
     Duration(seconds: 3),
@@ -34,8 +33,6 @@ class RoleService extends ChangeNotifier {
   UserRole _lastRole = UserRole.normal;
   bool _lastResolved = false;
 
-  /// Sync key of the last identified status we handled. Null = nobody is
-  /// identified (logged out / RevenueCat still anonymous).
   String? _handledKey;
 
   UserRole? _backendRole;
@@ -47,29 +44,19 @@ class RoleService extends ChangeNotifier {
   // Public API
   // ---------------------------------------------------------------------------
 
-  /// The user's role, straight from the RevenueCat entitlement.
   UserRole get role =>
       _subscription.isPremium ? UserRole.premium : UserRole.normal;
 
   bool get isPremium => role.isPremium;
 
-  /// RevenueCat has answered at least once. Until then `role` is "normal" only
-  /// because nothing is known yet, so show a neutral state instead of a lock.
   bool get isResolved => _subscription.hasResolved;
 
-  /// The role the backend reported on the last successful refresh (null until
-  /// the first one, or when the response had none).
   UserRole? get backendRole => _backendRole;
 
-  /// A token refresh for the role is running.
   bool get isSyncing => _inFlight != null;
 
   bool can(AppFeature feature) => role.index >= feature.minimumRole.index;
 
-  /// Refreshes the tokens now and waits until the backend shows the same role
-  /// as RevenueCat. Use it when a premium endpoint answers 403
-  /// `premiumRequired` while RevenueCat says premium, then retry the request
-  /// once if this returns true. Returns false when nobody is logged in.
   Future<bool> forceSync() {
     if (_handledKey == null) return Future<bool>.value(false);
     return _sync();
@@ -93,13 +80,11 @@ class RoleService extends ChangeNotifier {
       }
 
       final key = _keyFor(status);
-      if (key == _handledKey) return; // nothing that matters changed
+      if (key == _handledKey) return;
 
       final isFirst = _handledKey == null;
       _handledKey = key;
 
-      // First identified status of this session: the backend was already told
-      // about exactly this state last time, nothing to do.
       if (isFirst && await _readStoredKey() == key) return;
 
       await _sync();
@@ -114,16 +99,11 @@ class RoleService extends ChangeNotifier {
     _backendRole = null;
     _dirty = false;
 
-    // At every app start RevenueCat is anonymous for a moment: that is not a
-    // logout, so only forget the stored state after a real one.
     if (!wasLoggedIn) return;
     await _clearStoredKey();
     _safeNotify();
   }
 
-  /// What the backend cares about. A change means "refresh the tokens":
-  /// purchase / restore (premium + product), plan change (product), renewal
-  /// (expiry date), expiry (premium off), another account (user id).
   String _keyFor(SubscriptionStatus status) {
     final expiry = status.expirationDate?.toUtc().toIso8601String() ?? '';
     return '${status.appUserId}|${status.isPremium ? 'premium' : 'normal'}|'
@@ -134,8 +114,6 @@ class RoleService extends ChangeNotifier {
   // Backend sync
   // ---------------------------------------------------------------------------
 
-  /// Single flight. A change that arrives while a sync is running marks it
-  /// dirty and the sync runs once more, so the latest state always wins.
   Future<bool> _sync() {
     final running = _inFlight;
     if (running != null) {
@@ -173,12 +151,11 @@ class RoleService extends ChangeNotifier {
           return false;
 
         case RefreshStatus.rejected:
-        // Refresh token refused: same rule as the interceptor, log out.
           await _refresher.endSession();
           return false;
 
         case RefreshStatus.failed:
-          continue; // network problem: try again
+          continue;
 
         case RefreshStatus.success:
           final reported = result.role == null
@@ -186,7 +163,6 @@ class RoleService extends ChangeNotifier {
               : UserRole.fromApi(result.role);
           _backendRole = reported;
 
-          // No role in the response: tokens are fresh, nothing to compare.
           if (reported == null || reported == role) {
             await _storeKey(_keyFor(_subscription.status));
             return true;
@@ -198,7 +174,6 @@ class RoleService extends ChangeNotifier {
       }
     }
 
-    // Not stored, so the next app start tries again.
     Log.error(
       'RoleService: backend role (${_backendRole?.apiValue}) still differs '
           'from RevenueCat (${role.apiValue}).',

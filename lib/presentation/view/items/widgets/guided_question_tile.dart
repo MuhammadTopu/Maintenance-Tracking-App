@@ -6,18 +6,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../data/models/guided_answer_model.dart';
 import '../../../../data/models/guided_question_model.dart';
 
-/// One Home / Other question. The answer widget is chosen from the question's
-/// `input_type`:
-///
-///  * single choice → radio-style rows
-///  * multiple choice → checkbox-style rows
-///  * yes / no → Yes / No / Not sure buttons
-///  * numeric → number field
-///  * text → text field (also used when a choice question has no options)
-///
-/// The tile does not keep the answer. It shows [value] (the draft described in
-/// [GuidedAnswerBuilder]) and reports every change through [onChanged], so the
-/// parent always knows what would be submitted.
 class GuidedQuestionTile extends StatefulWidget {
   const GuidedQuestionTile({
     super.key,
@@ -61,7 +49,7 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
   }
 
   void _setNotSure() {
-    _controller.clear(); // does not trigger the field's onChanged
+    _controller.clear();
     widget.onChanged(GuidedAnswerBuilder.notSure);
   }
 
@@ -197,8 +185,6 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
     }
   }
 
-  // ---------------- choices ----------------
-
   Widget _buildSingleChoice() {
     final selected = widget.value;
     return Column(
@@ -209,8 +195,6 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
             selected: selected == option,
             multi: false,
             onTap: () {
-              // An optional question can be cleared by tapping the choice
-              // again, which means "skip".
               if (selected == option && _q.optional) {
                 widget.onChanged(null);
               } else {
@@ -232,7 +216,6 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
       final next = {...selected};
       if (!next.remove(option)) {
         next.add(option);
-        // "Not sure" cannot be combined with a real choice.
         if (option == GuidedAnswerBuilder.notSure) {
           next
             ..clear()
@@ -241,7 +224,6 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
           next.remove(GuidedAnswerBuilder.notSure);
         }
       }
-      // Keep the order the options were listed in.
       widget.onChanged([
         for (final choice in _q.choices)
           if (next.contains(choice)) choice,
@@ -285,13 +267,10 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
     );
   }
 
-  // ---------------- typed input ----------------
-
   Widget _buildField({required bool numeric}) {
     final draft = widget.value;
     final typed = draft is String && !_isNotSure ? draft : '';
 
-    // Show "enter a valid number" only once something was typed.
     String? errorText;
     if (numeric && typed.trim().isNotEmpty) {
       errorText = GuidedAnswerBuilder.build(_q, typed).error;
@@ -331,8 +310,6 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
           ),
         ),
         SizedBox(height: 8.h),
-        // "Not sure" is accepted for every question type. Choice questions list
-        // it among their options; free input gets this button.
         Align(
           alignment: Alignment.centerLeft,
           child: SizedBox(
@@ -360,8 +337,6 @@ class _GuidedQuestionTileState extends State<GuidedQuestionTile> {
   );
 }
 
-/// A full-width, selectable row. Radio-style for single choice, checkbox-style
-/// for multiple choice.
 class _OptionRow extends StatelessWidget {
   const _OptionRow({
     required this.label,
@@ -427,7 +402,6 @@ class _OptionRow extends StatelessWidget {
   }
 }
 
-/// A compact selectable button, used for Yes / No / Not sure.
 class _OptionPill extends StatelessWidget {
   const _OptionPill({
     required this.label,

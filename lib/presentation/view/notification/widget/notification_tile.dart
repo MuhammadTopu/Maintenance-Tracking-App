@@ -5,10 +5,6 @@ import 'package:maintenance_genie/core/constants/app_colors.dart';
 import 'package:maintenance_genie/data/models/notification_response_model.dart';
 import 'package:maintenance_genie/shared/shimmer_skeletons.dart';
 
-// -----------------------------------------------------------------------------
-// Per-type look
-// -----------------------------------------------------------------------------
-
 extension NotificationTypeStyle on NotificationType {
   IconData get icon => switch (this) {
     NotificationType.login => Icons.login_rounded,
@@ -60,10 +56,6 @@ String formatNotificationTime(DateTime? created) {
     local.year == now.year ? 'MMM d' : 'MMM d, yyyy',
   ).format(local);
 }
-
-// -----------------------------------------------------------------------------
-// Tile
-// -----------------------------------------------------------------------------
 
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
@@ -260,10 +252,6 @@ class _MiniAction extends StatelessWidget {
     );
   }
 }
-
-// -----------------------------------------------------------------------------
-// Skeleton
-// -----------------------------------------------------------------------------
 
 class NotificationTileSkeleton extends StatelessWidget {
   const NotificationTileSkeleton({super.key});

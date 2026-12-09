@@ -18,7 +18,7 @@ class _SupportState extends State<Support> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Container(
-          color: Colors.white, // Set the background color to white here
+          color: Colors.white,
           child: Column(
             children: [
               Padding(

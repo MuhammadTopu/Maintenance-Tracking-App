@@ -34,7 +34,6 @@ class SubscriptionProvider extends ChangeNotifier {
     _isUpgrading = true;
     notifyListeners();
 
-    // TODO: hook up real payment/upgrade flow here.
     await Future.delayed(const Duration(seconds: 1));
 
     _currentPlan = _selectedPlan;

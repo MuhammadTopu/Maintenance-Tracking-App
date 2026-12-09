@@ -5,7 +5,6 @@ import 'package:shimmer/shimmer.dart';
 const _base = Color(0xffDCEBE9);
 const _highlight = Color(0xffF8FDFC);
 
-/// Wraps skeleton content with the shimmer sweep.
 class AppShimmer extends StatelessWidget {
   const AppShimmer({super.key, required this.child});
   final Widget child;
@@ -21,7 +20,6 @@ class AppShimmer extends StatelessWidget {
   }
 }
 
-/// A solid rounded block. Must be opaque (white) so the shimmer shader paints it.
 class SkeletonBox extends StatelessWidget {
   const SkeletonBox({super.key, this.width, this.height, this.radius = 6});
   final double? width;
@@ -41,7 +39,6 @@ class SkeletonBox extends StatelessWidget {
   }
 }
 
-/// Skeleton for the Assets cards (Vehicles / Home / Custom).
 class ItemCardSkeleton extends StatelessWidget {
   const ItemCardSkeleton({super.key, required this.color});
   final Color color;
@@ -78,7 +75,6 @@ class ItemCardSkeleton extends StatelessWidget {
   }
 }
 
-/// Skeleton for the "Upcoming Task" banner on the dashboard.
 class UpcomingTaskSkeleton extends StatelessWidget {
   const UpcomingTaskSkeleton({super.key});
 
@@ -119,7 +115,6 @@ class UpcomingTaskSkeleton extends StatelessWidget {
   }
 }
 
-/// Skeleton for CustomTaskCard. Same padding / row heights as the real card.
 class TaskCardSkeleton extends StatelessWidget {
   const TaskCardSkeleton({super.key});
 

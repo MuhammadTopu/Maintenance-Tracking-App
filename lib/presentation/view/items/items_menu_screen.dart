@@ -304,8 +304,6 @@ class _ItemsMenuScreenState extends State<ItemsMenuScreen> {
               20.h,
             );
 
-            // Same table, same rows – only the colours differ. The Theme only
-            // recolours the thin lines DataTable draws between rows.
             return Theme(
               data: Theme.of(context).copyWith(
                 dividerColor: _Palette.divider,

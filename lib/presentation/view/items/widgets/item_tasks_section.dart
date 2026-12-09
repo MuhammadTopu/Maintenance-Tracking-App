@@ -48,8 +48,6 @@ class ItemTasksSection extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-
 class _Panel extends StatelessWidget {
   const _Panel({required this.child});
 
@@ -113,10 +111,6 @@ class _ErrorRow extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Open tasks
-// -----------------------------------------------------------------------------
-
 class _ActiveTasks extends StatelessWidget {
   const _ActiveTasks({required this.tasks});
 
@@ -142,10 +136,6 @@ class _ActiveTasks extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Completed tasks
-// -----------------------------------------------------------------------------
-
 class _CompletedTasks extends StatefulWidget {
   const _CompletedTasks({required this.tasks});
 
@@ -158,7 +148,6 @@ class _CompletedTasks extends StatefulWidget {
 class _CompletedTasksState extends State<_CompletedTasks> {
   static const Color _green = Color(0xff2E7D32);
 
-  /// A short list is shown open; a long one starts collapsed.
   late bool _expanded = widget.tasks.length <= 3;
 
   @override
@@ -225,8 +214,6 @@ class _CompletedTasksState extends State<_CompletedTasks> {
     );
   }
 }
-
-// -----------------------------------------------------------------------------
 
 class _TaskTile extends StatelessWidget {
   const _TaskTile({super.key, required this.task, this.completed = false});

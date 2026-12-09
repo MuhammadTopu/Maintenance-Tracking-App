@@ -66,7 +66,6 @@ class _ResetPassOtpScreenState extends State<ResetPassOtpScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              // Show the email that was passed
               Text(
                 "Verify your email $email. This helps us keep your account secure by verifying that it's really you.",
                 style: TextStyle(

@@ -48,11 +48,6 @@ class UserProvider extends ChangeNotifier {
     return _userResponse?.data.email;
   }
 
-  /// -------------------------------------------------------------------------
-  /// Edit Profile
-  /// -------------------------------------------------------------------------
-
-  // ================= STATE =================
   File? image;
 
   bool isUpdating = false;
@@ -60,12 +55,11 @@ class UserProvider extends ChangeNotifier {
 
   String message = '';
 
-  // ================= SET IMAGE (picked by ImageHelper in the UI) =================
   void setImage(File? file) {
     image = file;
     notifyListeners();
   }
-  // ================= UPDATE IMAGE =================
+
   Future<bool> updateUserImage() async {
     if (image == null) return false;
 
@@ -79,7 +73,6 @@ class UserProvider extends ChangeNotifier {
     return result;
   }
 
-  // ================= UPDATE DETAILS =================
   Future<bool> updateProfileDetails(String name, String address) async {
     setLoading(true);
 
@@ -94,15 +87,10 @@ class UserProvider extends ChangeNotifier {
     return result;
   }
 
-  // ================= CLEAR IMAGE =================
   void clearImage() {
     image = null;
     notifyListeners();
   }
-
-  /// -------------------------------------------------------------------------
-  /// Security
-  /// -------------------------------------------------------------------------
 
   bool _current = true;
   bool _new = true;

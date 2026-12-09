@@ -38,9 +38,6 @@ class ItemAndTaskListRepositoryImpl implements ItemAndTaskListRepository {
     return fallback;
   }
 
-  /// User-facing message for a failed task request. Unlike
-  /// [_extractServerMessage] it never claims "Unauthorized" for a timeout or a
-  /// 500.
   String _taskErrorMessage(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionError:
@@ -74,8 +71,6 @@ class ItemAndTaskListRepositoryImpl implements ItemAndTaskListRepository {
       }
       return null;
     } on DioException catch (e) {
-      // A user with no items gets 404 "No items found for this user". That is
-      // an empty list, not a failure, so the screen shows "No assets yet".
       final isNoItems =
           e.response?.statusCode == 404 &&
               _extractServerMessage(e, fallback: '').toLowerCase().contains(
@@ -88,7 +83,6 @@ class ItemAndTaskListRepositoryImpl implements ItemAndTaskListRepository {
           items: <Item>[],
         );
       }
-      // Other failures: the screen shows its generic error state.
       return null;
     } catch (e) {
       Log.error("Error in fetching all items : $e");
@@ -121,10 +115,6 @@ class ItemAndTaskListRepositoryImpl implements ItemAndTaskListRepository {
       throw Exception(e);
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Tasks
-  // ---------------------------------------------------------------------------
 
   @override
   Future<TaskListResponse?> getAllTasksList({
@@ -171,7 +161,6 @@ class ItemAndTaskListRepositoryImpl implements ItemAndTaskListRepository {
       AppToast.showToast(_taskErrorMessage(e), backgroundColor: Colors.red);
       return null;
     } catch (e) {
-      // Malformed payload etc. Never crash the screen over it.
       Log.error('Error parsing $label : $e');
       AppToast.showToast(
         'Something went wrong. Please try again.',
@@ -184,8 +173,6 @@ class ItemAndTaskListRepositoryImpl implements ItemAndTaskListRepository {
   @override
   Future<TaskResponse?> toggleTaskStatus({required String taskId}) async {
     try {
-      // PATCH with no body – the backend flips Complete <-> not complete and
-      // returns the full updated task.
       final response = await _apiService.patch(
         ApiEndPoints.toggleTaskStatus(taskId),
       );

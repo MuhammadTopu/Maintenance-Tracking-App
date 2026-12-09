@@ -10,7 +10,6 @@ class AuthInterceptor extends Interceptor {
 
   static const String _retriedKey = 'auth_retried';
 
-  /// 401 on these means wrong credentials/OTP, not an expired session.
   static const Set<String> _noRefreshPaths = {
     ApiEndPoints.login,
     ApiEndPoints.register1,
@@ -55,18 +54,15 @@ class AuthInterceptor extends Interceptor {
     final hasAccess = currentAccess != null && currentAccess.isNotEmpty;
     final hasRefresh = refreshToken != null && refreshToken.isNotEmpty;
 
-    // Already logged out (e.g. a queued request failing after session end).
     if (!hasAccess && !hasRefresh) {
       return handler.next(err);
     }
 
-    // Legacy session from before refresh tokens existed: cannot be renewed.
     if (!hasRefresh) {
       await SessionRefreshService.instance.endSession();
       return handler.next(err);
     }
 
-    // Another request already refreshed while this one was in flight.
     final usedToken = _bearerOf(ro.headers['Authorization']);
     if (hasAccess && usedToken != currentAccess) {
       return _retryAndResolve(err, handler);
@@ -81,8 +77,6 @@ class AuthInterceptor extends Interceptor {
         return handler.next(err);
       case RefreshStatus.failed:
       case RefreshStatus.noSession:
-      // Network/server problem (or logged out meanwhile): keep the session
-      // as it is and surface the error.
         return handler.next(err);
     }
   }
@@ -96,7 +90,6 @@ class AuthInterceptor extends Interceptor {
       final data = ro.data;
       final response = await _dio.fetch<dynamic>(
         ro.copyWith(
-          // A FormData stream can only be read once, so clone it.
           data: data is FormData ? data.clone() : data,
           extra: {...ro.extra, _retriedKey: true},
         ),

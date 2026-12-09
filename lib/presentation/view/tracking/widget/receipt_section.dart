@@ -27,10 +27,6 @@ class ReceiptSection extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// Upload
-// -----------------------------------------------------------------------------
-
 class _ReceiptUploadBox extends StatefulWidget {
   const _ReceiptUploadBox({required this.task});
 
@@ -161,10 +157,6 @@ class _PillButton extends StatelessWidget {
     );
   }
 }
-
-// -----------------------------------------------------------------------------
-// Preview
-// -----------------------------------------------------------------------------
 
 class _ReceiptPreview extends StatelessWidget {
   const _ReceiptPreview({required this.receiptPath});

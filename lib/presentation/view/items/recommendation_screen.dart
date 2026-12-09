@@ -8,8 +8,6 @@ import '../../../shared/custom_item_app_bar.dart';
 import '../../../data/models/question_response_model.dart';
 import '../../view_models/question_provider.dart';
 
-/// The API calls the status of a "No" answer "Attention Needed". "Recommended"
-/// is accepted too, as older responses used it.
 const Set<String> _attentionStatuses = {'recommended', 'attention needed'};
 
 String _statusOf(MaintenanceQuestion question) =>
@@ -51,7 +49,6 @@ class RecommendationScreen extends StatelessWidget {
 
             SizedBox(height: 16.h),
 
-            // Summary header
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Container(
@@ -145,7 +142,6 @@ class RecommendationScreen extends StatelessWidget {
               ),
             ),
 
-            // Sticky bottom action bar
             Container(
               padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
               decoration: BoxDecoration(
@@ -304,7 +300,6 @@ class RecommendationTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ===== Top strip: status color bar =====
           Container(
             height: 4.h,
             decoration: BoxDecoration(
@@ -318,7 +313,6 @@ class RecommendationTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header row
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -371,7 +365,6 @@ class RecommendationTile extends StatelessWidget {
 
                 SizedBox(height: 14.h),
 
-                // Question
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.all(12.w),
@@ -407,12 +400,10 @@ class RecommendationTile extends StatelessWidget {
 
                 SizedBox(height: 12.h),
 
-                // Answer badge
                 if (question.userAnswer != null &&
                     question.userAnswer!.isNotEmpty)
                   _AnswerBadge(answer: question.userAnswer!),
 
-                // Recommendation
                 if (_recommendation != null) ...[
                   SizedBox(height: 10.h),
                   Container(

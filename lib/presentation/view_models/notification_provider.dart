@@ -13,10 +13,6 @@ class NotificationProvider extends ChangeNotifier {
 
   static const Duration _pushRetryDelay = Duration(seconds: 2);
 
-  // ---------------------------------------------------------------------------
-  // State
-  // ---------------------------------------------------------------------------
-
   bool _active = false;
   bool _disposed = false;
   bool _hasLoaded = false;
@@ -39,10 +35,6 @@ class NotificationProvider extends ChangeNotifier {
 
   final Set<String> _busy = <String>{};
 
-  // ---------------------------------------------------------------------------
-  // Getters
-  // ---------------------------------------------------------------------------
-
   bool get isActive => _active;
 
   List<AppNotification> get items => _items;
@@ -58,10 +50,6 @@ class NotificationProvider extends ChangeNotifier {
   bool get isMarkingAll => _markingAll;
 
   bool isBusy(String id) => _busy.contains(id);
-
-  // ---------------------------------------------------------------------------
-  // Life cycle
-  // ---------------------------------------------------------------------------
 
   Future<void> activate() async {
     _active = true;
@@ -90,10 +78,6 @@ class NotificationProvider extends ChangeNotifier {
     _busy.clear();
     _notify();
   }
-
-  // ---------------------------------------------------------------------------
-  // Loading
-  // ---------------------------------------------------------------------------
 
   Future<void> loadInitial() async {
     if (!_active) return;
@@ -209,10 +193,6 @@ class NotificationProvider extends ChangeNotifier {
     _notify();
   }
 
-  // ---------------------------------------------------------------------------
-  // Actions (optimistic)
-  // ---------------------------------------------------------------------------
-
   Future<void> markAsRead(String id) async {
     final index = _indexOf(id);
     if (index < 0 || _items[index].isRead || _busy.contains(id)) return;
@@ -313,7 +293,6 @@ class NotificationProvider extends ChangeNotifier {
       await _repository.deleteNotification(id);
     } on NotificationFailure catch (e) {
       if (generation == _generation) {
-        // Put it back where it was.
         final at = math.min(index, _items.length);
         _items = <AppNotification>[..._items]..insert(at, removed);
         if (!removed.isRead) _unreadCount += 1;
@@ -325,10 +304,6 @@ class NotificationProvider extends ChangeNotifier {
       _notify();
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Helpers
-  // ---------------------------------------------------------------------------
 
   void _mergeFirstPage(NotificationListResponse response) {
     final fetched = response.notifications

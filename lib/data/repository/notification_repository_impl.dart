@@ -10,10 +10,6 @@ class NotificationRepositoryImpl implements NotificationRepository {
 
   final ApiService _apiService;
 
-  // ---------------------------------------------------------------------------
-  // Errors
-  // ---------------------------------------------------------------------------
-
   String? _serverMessage(DioException e) {
     final data = e.response?.data;
     if (data is Map) {
@@ -66,10 +62,6 @@ class NotificationRepositoryImpl implements NotificationRepository {
     final code = response.statusCode;
     return code == 200 || code == 201;
   }
-
-  // ---------------------------------------------------------------------------
-  // Calls
-  // ---------------------------------------------------------------------------
 
   @override
   Future<NotificationListResponse> getNotifications({

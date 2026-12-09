@@ -35,8 +35,8 @@ class PincodeTextField extends StatelessWidget {
               backgroundColor: Colors.transparent,
               enableActiveFill: true,
               onChanged: (value) {
-                debugPrint("Pincode: $value");
-              }, // You can handle changes if needed
+
+              },
 
               pinTheme: PinTheme(
                 shape: PinCodeFieldShape.box,

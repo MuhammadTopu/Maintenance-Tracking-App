@@ -15,7 +15,7 @@ class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
-  final VoidCallback? onRetry; // button is shown only when this is set
+  final VoidCallback? onRetry;
   final String retryText;
 
   @override

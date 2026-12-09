@@ -9,7 +9,6 @@ class AddItemProvider extends ChangeNotifier {
 
   AddItemProvider(this._repository);
 
-  // ================= STATE =================
   bool isLoading = false;
   bool isModelLoading = false;
   bool isPreparingExisting = false;
@@ -19,7 +18,6 @@ class AddItemProvider extends ChangeNotifier {
 
   String? _modelsRequestBrand;
 
-  // ================= BRAND -> MODELS =================
   Future<void> getModels(String brand) async {
     _modelsRequestBrand = brand;
     isModelLoading = true;
@@ -39,8 +37,6 @@ class AddItemProvider extends ChangeNotifier {
     isModelLoading = false;
     notifyListeners();
   }
-
-  // ================= ADD ITEM =================
 
   Future<bool> addItem(AddItemData data) async {
     if (isLoading) return false;
@@ -84,7 +80,6 @@ class AddItemProvider extends ChangeNotifier {
     return prepared;
   }
 
-  // ================= RESET =================
   void clearFields() {
     modelList = [];
     _modelsRequestBrand = null;

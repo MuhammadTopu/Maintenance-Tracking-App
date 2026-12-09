@@ -186,10 +186,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 }
 
-// -----------------------------------------------------------------------------
-// "n unread" + Mark all as read
-// -----------------------------------------------------------------------------
-
 class _MarkAllRow extends StatelessWidget {
   const _MarkAllRow();
 
@@ -248,10 +244,6 @@ class _MarkAllRow extends StatelessWidget {
     );
   }
 }
-
-// -----------------------------------------------------------------------------
-// Footer: spinner while loading more, retry on failure
-// -----------------------------------------------------------------------------
 
 class _ListFooter extends StatelessWidget {
   const _ListFooter({required this.provider});

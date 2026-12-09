@@ -9,9 +9,6 @@ import '../../../shared/common_widgets.dart';
 import '../../../shared/custom_item_app_bar.dart';
 import '../../view_models/question_provider.dart';
 
-/// Last screen of the Home and Other flow: every question with the answer the
-/// user gave, read only, and the button that generates the tasks. (Vehicle shows
-/// recommendations instead; see `RecommendationScreen`.)
 class AnswersReviewScreen extends StatelessWidget {
   const AnswersReviewScreen({super.key});
 

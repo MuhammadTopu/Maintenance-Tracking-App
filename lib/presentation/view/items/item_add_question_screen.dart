@@ -16,16 +16,6 @@ import 'answers_review_screen.dart';
 import 'recommendation_screen.dart';
 import 'widgets/guided_questions_view.dart';
 
-/// Step after "Add Asset" for premium users, for every category:
-///
-///  1. saves the item (so the server can generate its questions),
-///  2. loads the questions,
-///  3. Vehicle: Yes / No / Planned → recommendations.
-///     Home and Other: typed questions, round by round → read-only review.
-///
-/// It is opened with the `AddItemData` as its route argument and pops `true`
-/// once the item is saved, so the form that opened it can reset itself and the
-/// same item cannot be submitted twice.
 class ItemAddQuestionScreen extends StatefulWidget {
   const ItemAddQuestionScreen({super.key});
 
@@ -34,16 +24,12 @@ class ItemAddQuestionScreen extends StatefulWidget {
 }
 
 class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
-  /// Vehicle answers (Yes / No / Planned) by question id.
   final Map<String, String> answers = {};
 
   String? _itemId;
   String _category = ItemCategory.vehicle;
   bool _itemSaved = false;
   bool _loadFailed = false;
-
-  /// True until the item is saved and the questions were requested, so the
-  /// first frame shows the loader and not an empty state.
   bool _initializing = true;
 
   @override
@@ -73,7 +59,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
       return;
     }
 
-    // The provider outlives this screen, so start from a clean slate.
     questionProvider.reset();
     questionProvider.setIsGenerateLoading(true);
 
@@ -98,9 +83,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
     await _loadQuestions();
   }
 
-  /// The item already exists (it was added before the user went premium), so
-  /// nothing is saved here. The server prepares it, then the same question flow
-  /// as for a new item runs.
   Future<void> _prepareExistingItem(ExistingItemFlowArgs args) async {
     final addItemProvider = context.read<AddItemProvider>();
     final questionProvider = context.read<QuestionProvider>();
@@ -125,7 +107,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
     await _loadQuestions();
   }
 
-  /// Fetches the questions of the saved item. Also used by "Try again".
   Future<void> _loadQuestions() async {
     final itemId = _itemId;
     if (itemId == null) return;
@@ -142,22 +123,16 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
     }
   }
 
-  /// Closes the screen. Pops `true` when the item was already saved.
   void _close() {
     if (!mounted) return;
     Navigator.of(context).pop(_itemSaved);
   }
 
-  /// The user wants to leave. Not while the item is being saved or the
-  /// questions are loading: leaving then would drop the screen while a request
-  /// is still running.
   void _leave() {
     if (context.read<QuestionProvider>().isGenerateLoading) return;
     _close();
   }
 
-  /// Home / Other: show the read-only review. It replaces this screen, so back
-  /// from the review does not return to a finished question list.
   void _openReview() {
     Navigator.of(context).pushReplacement<void, bool>(
       MaterialPageRoute<void>(builder: (_) => const AnswersReviewScreen()),
@@ -168,10 +143,8 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
   Future<void> _submitGuided(List<GuidedAnswer> guidedAnswers) async {
     final provider = context.read<QuestionProvider>();
     final accepted = await provider.submitGuidedAnswers(guidedAnswers);
-    if (!mounted || !accepted) return; // the error was already shown
+    if (!mounted || !accepted) return;
 
-    // Finished: review. Otherwise the provider now holds the next round and
-    // this screen rebuilds with it.
     if (provider.guidedFinished) _openReview();
   }
 
@@ -214,7 +187,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
     );
   }
 
-  /// A centred message with an optional button, under the usual app bar.
   Widget _buildMessageState({
     required IconData icon,
     required String message,
@@ -259,8 +231,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
     );
   }
 
-  // ================= HOME / OTHER =================
-
   Widget _buildGuided(QuestionProvider provider) {
     if (_loadFailed) {
       return _buildMessageState(
@@ -273,8 +243,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
 
     final pending = provider.pendingQuestions;
     if (pending.isEmpty) {
-      // Nothing to ask (or everything is already answered). Tasks can still
-      // be generated.
       return _buildMessageState(
         icon: Icons.help_outline_rounded,
         message: 'No more questions for this item.',
@@ -284,7 +252,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
     }
 
     return GuidedQuestionsView(
-      // A new key per round: empty answers, scrolled to the top.
       key: ValueKey('round-${provider.round}-${pending.first.id}'),
       questions: pending,
       round: provider.round,
@@ -293,8 +260,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
       onClose: _leave,
     );
   }
-
-  // ================= VEHICLE =================
 
   Widget _buildVehicle(QuestionProvider provider) {
     final questions = provider.questionResponse?.questions ?? [];
@@ -440,7 +405,6 @@ class _ItemAddQuestionScreenState extends State<ItemAddQuestionScreen> {
       QuestionProvider provider,
       List<MaintenanceQuestion> questions,
       ) async {
-    // One answer per question, in the order the questions were returned.
     final orderedAnswers = questions.map((q) => answers[q.id] ?? '').toList();
 
     debugPrint('Submitting answers in order: $orderedAnswers');

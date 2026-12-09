@@ -86,7 +86,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 keyboardType: TextInputType.emailAddress,
                 inputFormatters: [
                   FilteringTextInputFormatter.deny(RegExp(r'\s')),
-                ], // Disallow spaces
+                ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter an email address';

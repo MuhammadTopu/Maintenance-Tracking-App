@@ -66,8 +66,6 @@ class AddItemRepositoryImpl implements AddItemRepository {
     return [];
   }
 
-  // ================= ADD ITEM =================
-
   @override
   Future<String?> addItem(AddItemData data) async {
     final token = await TokenStorageService.instance.getToken();
@@ -192,8 +190,6 @@ class AddItemRepositoryImpl implements AddItemRepository {
   void _showError(String message) =>
       AppToast.showToast(message, backgroundColor: Colors.red);
 
-  // ================= QUESTIONS =================
-
   @override
   Future<QuestionsResponse?> getQuestion(String id) {
     return _call<QuestionsResponse>(
@@ -303,8 +299,6 @@ class AddItemRepositoryImpl implements AddItemRepository {
       return false;
     }
   }
-
-  // ================= SHARED REQUEST HANDLING =================
 
   Future<T?> _call<T>({
     required String label,

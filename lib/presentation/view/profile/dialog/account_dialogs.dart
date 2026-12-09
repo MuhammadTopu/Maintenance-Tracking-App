@@ -39,7 +39,6 @@ Widget _btnLoader() => SizedBox(
   child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
 );
 
-/// ---------------- DELETE ACCOUNT ----------------
 Future<void> showDeleteAccountDialog(
   BuildContext context,
   SupportMailRepository repository,
@@ -220,7 +219,6 @@ Future<void> showDeleteAccountDialog(
   });
 }
 
-/// ---------------- REPORT AN ISSUE ----------------
 Future<void> showReportIssueDialog(
   BuildContext context,
   SupportMailRepository repository,

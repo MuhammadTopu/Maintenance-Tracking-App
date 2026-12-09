@@ -53,8 +53,6 @@ class _GenerateTasksSectionState extends State<GenerateTasksSection> {
           !tasks.hasTasks,
     );
 
-    // Shown only when all three hold: the user is premium, the item was not
-    // premium-generated yet, and it has no tasks.
     if (!canGenerate ||
         item.premiumGenerated ||
         !hasNoTasks ||

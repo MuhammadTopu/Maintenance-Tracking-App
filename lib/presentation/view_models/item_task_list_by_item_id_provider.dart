@@ -22,10 +22,6 @@ class ItemTaskListByItemIdProvider extends ChangeNotifier {
   bool _toggling = false;
   bool _disposed = false;
 
-  // ---------------------------------------------------------------------------
-  // Item tasks
-  // ---------------------------------------------------------------------------
-
   String get itemId => _itemId;
 
   bool get isLoading => _loading;
@@ -104,10 +100,6 @@ class ItemTaskListByItemIdProvider extends ChangeNotifier {
     }
     _notify();
   }
-
-  // ---------------------------------------------------------------------------
-  // Selected task (task details screen)
-  // ---------------------------------------------------------------------------
 
   TaskResponse? get selectedTask => _selected;
   bool get isToggling => _toggling;

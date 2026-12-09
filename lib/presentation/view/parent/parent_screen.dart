@@ -3,13 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:maintenance_genie/app/controller/notification_navigator.dart';
 import 'package:maintenance_genie/presentation/view_models/notification_provider.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/services/subscription/subscription_service.dart';
-import '../../../../shared/exit_app_dialog.dart';
-import '../../../view_models/all_item_list_provider.dart';
-import '../../../view_models/item_task_list_provider.dart';
-import '../../../view_models/parent_screen_provider.dart';
-import '../../../view_models/user_provider.dart';
-import '../widget/parent_screen_widget.dart';
+import '../../../core/services/subscription/subscription_service.dart';
+import '../../../shared/exit_app_dialog.dart';
+import '../../view_models/all_item_list_provider.dart';
+import '../../view_models/item_task_list_provider.dart';
+import '../../view_models/parent_screen_provider.dart';
+import '../../view_models/user_provider.dart';
+import 'widget/parent_screen_widget.dart';
 
 class ParentScreen extends StatefulWidget {
   const ParentScreen({super.key});

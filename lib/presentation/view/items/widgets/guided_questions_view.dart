@@ -8,11 +8,6 @@ import '../../../../shared/common_widgets.dart';
 import '../../../../shared/custom_item_app_bar.dart';
 import 'guided_question_tile.dart';
 
-/// One round of Home / Other questions.
-///
-/// It keeps what the user has entered so far. The parent gives it a new `key`
-/// for every round, so each round starts empty and scrolled to the top, while a
-/// failed submit leaves the entered answers in place.
 class GuidedQuestionsView extends StatefulWidget {
   const GuidedQuestionsView({
     super.key,
@@ -27,8 +22,6 @@ class GuidedQuestionsView extends StatefulWidget {
   final int round;
   final bool isSubmitting;
 
-  /// Receives one entry per question: an answer, or `skipped` for an optional
-  /// question that was left blank.
   final Future<void> Function(List<GuidedAnswer> answers) onSubmit;
   final VoidCallback onClose;
 
@@ -37,8 +30,6 @@ class GuidedQuestionsView extends StatefulWidget {
 }
 
 class _GuidedQuestionsViewState extends State<GuidedQuestionsView> {
-  /// What the user has entered, by question id. See [GuidedAnswerBuilder] for
-  /// the shape of each value.
   final Map<String, Object?> _drafts = {};
 
   void _setDraft(GuidedQuestion question, Object? value) {
@@ -49,8 +40,6 @@ class _GuidedQuestionsViewState extends State<GuidedQuestionsView> {
       List<({GuidedAnswer? answer, String? error})> checks,
       ) async {
     FocusScope.of(context).unfocus();
-    // The button is only enabled when every check passed, so each entry has an
-    // answer. Skip anything else rather than send a broken request.
     final answers = [
       for (final check in checks)
         if (check.answer != null) check.answer!,

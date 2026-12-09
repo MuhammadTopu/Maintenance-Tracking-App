@@ -29,7 +29,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final tasks = context.read<ItemTaskListProvider>();
-      // Cheap if the list is already loaded.
       tasks.ensureDashboardLoaded();
       await context.read<AllItemListProvider>().getAllItem();
     });
@@ -123,7 +122,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             const Spacer(),
                             InkWell(
-                              // Tab 2 = tracking screen.
                               onTap: () => context
                                   .read<ParentScreensProvider>()
                                   .onSelectedIndex(2),
@@ -187,7 +185,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: EdgeInsets.all(10.w),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: tasks.length, // at most 20
+      itemCount: tasks.length,
       itemBuilder: (context, index) {
         final task = tasks[index];
         return CustomTaskCard(

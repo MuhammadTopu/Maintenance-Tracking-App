@@ -33,7 +33,7 @@ class _SupportNextState extends State<SupportNext> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                '🎉', // Confetti emoji
+                '🎉',
                 style: TextStyle(fontSize: 50),
               ),
               const SizedBox(height: 16),
@@ -100,7 +100,7 @@ class _SupportNextState extends State<SupportNext> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Container(
-          color: Colors.white, // Set the background color to white here
+          color: Colors.white,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(
@@ -157,7 +157,7 @@ class _SupportNextState extends State<SupportNext> {
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(
-                        color: Colors.grey, // Grey border
+                        color: Colors.grey,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(

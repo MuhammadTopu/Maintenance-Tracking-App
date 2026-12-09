@@ -12,8 +12,6 @@ class ImageHelper {
   static const _limit = 5 * 1024 * 1024; // 5MB
   static final _picker = ImagePicker();
 
-  /// Handles permission -> pick/capture -> fit under 5 MB.
-  /// Returns null if cancelled, denied or failed.
   static Future<File?> pick(BuildContext context, ImageSource source) async {
     final bool granted;
     if (source == ImageSource.camera) {

@@ -441,15 +441,6 @@ The backend sends push notifications through Firebase. Every notification carrie
 - Both links live in `core/constants/app_links.dart` and open in the external browser through `openExternalLink`. Change them there only.
 - Android 11 and newer need this inside `<manifest>` in `AndroidManifest.xml` so links can open:
 
-```xml
-<queries>
-    <intent>
-        <action android:name="android.intent.action.VIEW" />
-        <data android:scheme="https" />
-    </intent>
-</queries>
-```
-
 ---
 
 ## 13. Setup
